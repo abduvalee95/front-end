@@ -449,6 +449,8 @@
     "subjects": "Предметтер",
     "email": "Эл. почта",
     "joined": "Кошулган",
+    "last_login": "Акыркы кирүү",
+    "never_logged_in": "Азырынча кирген эмес",
     "bio": "Био",
     "daily_rate_label": "Күндүк ставка",
     "monthly_salary_label": "Айлык маяна",

@@ -507,6 +507,8 @@
     "subjects": "Fanlar",
     "email": "Elektron pochta",
     "joined": "Qo'shilgan",
+    "last_login": "Oxirgi kirish",
+    "never_logged_in": "Hali kirmagan",
     "bio": "Bio",
     "daily_rate_label": "Kunlik stavka",
     "monthly_salary_label": "Oylik maosh",

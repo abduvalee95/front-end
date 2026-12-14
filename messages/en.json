@@ -450,6 +450,8 @@
     "subjects": "Subjects",
     "email": "Email",
     "joined": "Joined",
+    "last_login": "Last login",
+    "never_logged_in": "Never signed in",
     "bio": "Bio",
     "daily_rate_label": "Daily Rate",
     "monthly_salary_label": "Monthly Salary",

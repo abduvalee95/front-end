@@ -40,6 +40,8 @@ export interface TeacherProfile {
   bio: string | null;
   status: TeacherStatus;
   deleted_at: string | null;
+  /** Null/absent when the teacher has never signed in (or the backend predates the column). */
+  last_login_at?: string | null;
   created_at: string;
   updated_at: string;
 }

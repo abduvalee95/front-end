@@ -450,6 +450,8 @@
     "subjects": "Предметы",
     "email": "Эл. почта",
     "joined": "Дата вступления",
+    "last_login": "Последний вход",
+    "never_logged_in": "Ещё не входил",
     "bio": "Био",
     "daily_rate_label": "Дневная ставка",
     "monthly_salary_label": "Месячная зарплата",

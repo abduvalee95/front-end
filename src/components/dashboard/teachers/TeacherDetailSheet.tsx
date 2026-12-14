@@ -11,6 +11,7 @@ import {
   DollarSign,
   Award,
   BookOpen,
+  Clock,
   Pencil,
   Power,
   Trash2,
@@ -27,7 +28,7 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { useTranslations } from '@/i18n/index';
+import { useTranslations, useLocale } from '@/i18n/index';
 import { TeacherStatusBadge } from './TeacherStatusBadge';
 import { TeacherSalaryTab } from './TeacherSalaryTab';
 import { journalService } from '@/services/journal';
@@ -35,6 +36,23 @@ import type { TeacherProfile } from '@/types/teacher';
 
 function formatKGS(amount: number) {
   return new Intl.NumberFormat('ky-KG').format(amount) + ' KGS';
+}
+
+/**
+ * "5 daqiqa oldin" / "2 soat oldin". Intl keeps the wording localised without
+ * a date-fns locale bundle; `kg` is Kongo in BCP 47, so Kyrgyz maps to `ky`.
+ */
+function formatLastLogin(value: string, locale: string) {
+  const intlLocale = locale === 'kg' ? 'ky-KG' : locale;
+  const minutes = Math.max(
+    0,
+    Math.floor((Date.now() - new Date(value).getTime()) / 60_000),
+  );
+  const rtf = new Intl.RelativeTimeFormat(intlLocale, { numeric: 'auto' });
+  if (minutes < 60) return rtf.format(-minutes, 'minute');
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return rtf.format(-hours, 'hour');
+  return rtf.format(-Math.floor(hours / 24), 'day');
 }
 
 interface TeacherDetailSheetProps {
@@ -53,6 +71,7 @@ export function TeacherDetailSheet({
   onDelete,
 }: TeacherDetailSheetProps) {
   const t = useTranslations('teachers');
+  const locale = useLocale();
 
   const now = new Date();
   const monthFrom = format(startOfMonth(now), 'yyyy-MM-dd');
@@ -118,6 +137,17 @@ export function TeacherDetailSheet({
                 label={t('joined')}
                 value={format(new Date(teacher.created_at), 'MMMM d, yyyy')}
               />
+              {teacher.last_login_at !== undefined && (
+                <InfoRow
+                  icon={<Clock className="size-4" />}
+                  label={t('last_login')}
+                  value={
+                    teacher.last_login_at
+                      ? formatLastLogin(teacher.last_login_at, locale)
+                      : t('never_logged_in')
+                  }
+                />
+              )}
             </div>
 
             <Separator />
