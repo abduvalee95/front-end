@@ -16,7 +16,11 @@ jobs:
   # to ignore it, which is worse than not having it: `lint` and the whole e2e
   # job used to carry continue-on-error, so a red check meant nothing.
   verify:
-    runs-on: ubuntu-latest
+    # Pinned, not `-latest`: ubuntu-latest moved to 26.04, and Playwright
+    # 1.60.0 refuses to install on it ("does not support chromium on
+    # ubuntu26.04-x64"). Pinning keeps the browser install working until
+    # Playwright ships 26.04 support.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
 
     steps:
@@ -105,7 +109,7 @@ jobs:
   # backend, so they fail for reasons that have nothing to do with the commit
   # under test — a backend deploy, expired seed credentials, a cold start.
   smoke:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 10
     continue-on-error: true
 
