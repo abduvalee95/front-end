@@ -21,8 +21,10 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
+import { Switch } from '@/components/ui/switch';
 import { cn } from '@/lib/utils';
 import { format } from 'date-fns';
+import { toast } from 'sonner';
 
 function formatAmount(amount: number) {
   return new Intl.NumberFormat('ru-RU').format(amount) + ' сом';
@@ -50,6 +52,7 @@ export default function StudentDetailPage() {
   const [editingDiscountId, setEditingDiscountId] = useState<string | null>(null);
   const [discountInput, setDiscountInput] = useState('');
   const [savingDiscount, setSavingDiscount] = useState(false);
+  const [savingBillingId, setSavingBillingId] = useState<string | null>(null);
   const t = useTranslations('students');
   const locale = useLocale();
   const queryClient = useQueryClient();
@@ -65,6 +68,21 @@ export default function StudentDetailPage() {
       setEditingDiscountId(null);
     } finally {
       setSavingDiscount(false);
+    }
+  };
+
+  // Pausing billing stops future invoices for this enrollment without deleting
+  // the group history — the backend used to have no way to do this at all.
+  const toggleBilling = async (enrollmentId: string, next: boolean) => {
+    setSavingBillingId(enrollmentId);
+    try {
+      await enrollmentService.update(enrollmentId, { billing_active: next });
+      await queryClient.invalidateQueries({ queryKey: [...queryKeys.students.all(orgId), 'student-detail', studentId] });
+      toast.success(t(next ? 'billing_resumed' : 'billing_paused'));
+    } catch {
+      toast.error(t('billing_update_failed'));
+    } finally {
+      setSavingBillingId(null);
     }
   };
 
@@ -330,6 +348,27 @@ export default function StudentDetailPage() {
                                 {t('edit_discount')}
                               </button>
                             )}
+
+                            {/* Monthly invoicing switch */}
+                            <div className="mt-3 flex items-center gap-2">
+                              <Switch
+                                size="sm"
+                                checked={enrollment.billing_active !== false}
+                                disabled={savingBillingId === enrollment.id}
+                                onCheckedChange={(checked) =>
+                                  toggleBilling(enrollment.id, checked)
+                                }
+                                aria-label={t('billing_active_label')}
+                              />
+                              <span className="text-caption text-muted-foreground">
+                                {t('billing_active_label')}
+                              </span>
+                              {enrollment.billing_active === false && (
+                                <Badge variant="warning">
+                                  {t('billing_paused_badge')}
+                                </Badge>
+                              )}
+                            </div>
                           </div>
                           {baseFee > 0 && (
                             <div className="shrink-0 text-right">

@@ -13,6 +13,8 @@ export interface CreateEnrollmentPayload {
 export interface UpdateEnrollmentPayload {
   monthly_fee?: number;
   discount_amount?: number;
+  /** Stops or resumes monthly invoicing for this enrollment. */
+  billing_active?: boolean;
 }
 
 export const enrollmentService = {

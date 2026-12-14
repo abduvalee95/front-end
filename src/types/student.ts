@@ -81,6 +81,8 @@ export interface Enrollment {
   enrolled_at: string;
   monthly_fee?: string;
   discount_amount?: string;
+  /** Absent on responses from backends older than the billing-lifecycle fix. */
+  billing_active?: boolean;
   student?: Pick<Student, 'id' | 'name' | 'phone' | 'status'>;
   group?: {
     id: string;
