@@ -1,10 +1,6 @@
-'use client';
+import type { LandingProps } from './shared';
 
-import { useTranslations } from '@/i18n/index';
-
-export function LandingFooter() {
-  const t = useTranslations('landing');
-
+export function LandingFooter({ messages }: LandingProps) {
   return (
     <footer className="bg-slate-50 border-t border-slate-200">
       <div className="max-w-[1280px] mx-auto px-6 lg:px-8 py-16 grid md:grid-cols-2 lg:grid-cols-5 gap-10">
@@ -21,33 +17,33 @@ export function LandingFooter() {
             </div>
           </div>
           <p className="mt-5 text-[13.5px] text-slate-600 max-w-[320px] leading-relaxed">
-            {t('footer_tagline')}
+            {messages.footer_tagline}
           </p>
           <p className="mt-5 text-[11.5px] text-slate-500 font-mono">support@bilimnuru · +996 505004411</p>
         </div>
 
         <div>
-          <p className="text-[11px] font-black uppercase tracking-wider text-slate-500">{t('footer_col1')}</p>
+          <p className="text-[11px] font-black uppercase tracking-wider text-slate-500">{messages.footer_col1}</p>
           <ul className="mt-4 space-y-2.5 text-[13px] font-semibold text-slate-700">
-            {[t('footer_p1_l1'), t('footer_p1_l2'), t('footer_p1_l3'), t('footer_p1_l4'), t('footer_p1_l5')].map((l) => (
+            {[messages.footer_p1_l1, messages.footer_p1_l2, messages.footer_p1_l3, messages.footer_p1_l4, messages.footer_p1_l5].map((l) => (
               <li key={l}><a href="#" className="hover:text-slate-900">{l}</a></li>
             ))}
           </ul>
         </div>
 
         <div>
-          <p className="text-[11px] font-black uppercase tracking-wider text-slate-500">{t('footer_col2')}</p>
+          <p className="text-[11px] font-black uppercase tracking-wider text-slate-500">{messages.footer_col2}</p>
           <ul className="mt-4 space-y-2.5 text-[13px] font-semibold text-slate-700">
-            {[t('footer_p2_l1'), t('footer_p2_l2'), t('footer_p2_l3'), t('footer_p2_l4'), t('footer_p2_l5')].map((l) => (
+            {[messages.footer_p2_l1, messages.footer_p2_l2, messages.footer_p2_l3, messages.footer_p2_l4, messages.footer_p2_l5].map((l) => (
               <li key={l}><a href="#" className="hover:text-slate-900">{l}</a></li>
             ))}
           </ul>
         </div>
 
         <div>
-          <p className="text-[11px] font-black uppercase tracking-wider text-slate-500">{t('footer_col3')}</p>
+          <p className="text-[11px] font-black uppercase tracking-wider text-slate-500">{messages.footer_col3}</p>
           <ul className="mt-4 space-y-2.5 text-[13px] font-semibold text-slate-700">
-            {[t('footer_p3_l1'), t('footer_p3_l2'), t('footer_p3_l3'), t('footer_p3_l4'), t('footer_p3_l5')].map((l) => (
+            {[messages.footer_p3_l1, messages.footer_p3_l2, messages.footer_p3_l3, messages.footer_p3_l4, messages.footer_p3_l5].map((l) => (
               <li key={l}><a href="#" className="hover:text-slate-900">{l}</a></li>
             ))}
           </ul>
@@ -56,7 +52,7 @@ export function LandingFooter() {
 
       <div className="border-t border-slate-200">
         <div className="max-w-[1280px] mx-auto px-6 lg:px-8 py-6 flex flex-wrap items-center gap-4 justify-between">
-          <p className="text-[11.5px] text-slate-500 font-medium">{t('footer_copyright')}</p>
+          <p className="text-[11.5px] text-slate-500 font-medium">{messages.footer_copyright}</p>
           <div className="flex items-center gap-3 text-slate-400">
             <span className="text-[11.5px] font-mono">v2.4.1 · operational</span>
             <span className="size-1.5 rounded-full bg-emerald-500"></span>

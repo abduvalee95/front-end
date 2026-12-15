@@ -1,12 +1,8 @@
-'use client';
-
 import Link from 'next/link';
-import { useTranslations } from '@/i18n/index';
+import type { LandingProps } from './shared';
 import { ArrowIcon } from './shared';
 
-export function LandingNav() {
-  const t = useTranslations('landing');
-
+export function LandingNav({ messages }: LandingProps) {
   return (
     <header className="sticky top-0 z-50 backdrop-blur-xl border-b border-slate-200/70" style={{ backgroundColor: 'rgba(255,255,255,0.75)' }}>
       <div className="max-w-[1280px] mx-auto px-6 lg:px-8 h-[68px] flex items-center gap-8">
@@ -23,19 +19,19 @@ export function LandingNav() {
         </Link>
 
         <nav className="hidden lg:flex items-center gap-1 text-[13.5px] font-semibold text-slate-600">
-          <a href="#features" className="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-slate-900">{t('nav_features')}</a>
-          <a href="#journal" className="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-slate-900">{t('nav_journal')}</a>
-          <a href="#analytics" className="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-slate-900">{t('nav_analytics')}</a>
-          <a href="#pricing" className="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-slate-900">{t('nav_pricing')}</a>
-          <a href="#faq" className="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-slate-900">{t('nav_faq')}</a>
+          <a href="#features" className="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-slate-900">{messages.nav_features}</a>
+          <a href="#journal" className="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-slate-900">{messages.nav_journal}</a>
+          <a href="#analytics" className="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-slate-900">{messages.nav_analytics}</a>
+          <a href="#pricing" className="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-slate-900">{messages.nav_pricing}</a>
+          <a href="#faq" className="px-3 py-2 rounded-lg hover:bg-slate-100 hover:text-slate-900">{messages.nav_faq}</a>
         </nav>
 
         <div className="ml-auto flex items-center gap-2">
           <Link href="/login" className="hidden sm:inline-flex text-[13px] font-bold text-slate-700 px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50">
-            {t('nav_login')}
+            {messages.nav_login}
           </Link>
           <Link href="/login" className="inline-flex items-center gap-1.5 text-[13px] font-bold text-white px-4 py-2 rounded-xl brand-grad hover:opacity-95 transition" style={{ boxShadow: '0 10px 22px -10px rgba(14,110,234,0.55)' }}>
-            {t('nav_start_free')}
+            {messages.nav_start_free}
             <ArrowIcon />
           </Link>
         </div>

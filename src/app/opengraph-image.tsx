@@ -1,3 +1,4 @@
+import { siteUrl } from '@/lib/seo';
 import { ImageResponse } from 'next/og';
 
 // Route segment config — Next.js generates this at build/request time.
@@ -107,7 +108,7 @@ export default function Image() {
             opacity: 0.55,
           }}
         >
-          <div>bilimnuru.uz</div>
+          <div>{new URL(siteUrl).hostname}</div>
           <div
             style={{
               padding: '8px 20px',

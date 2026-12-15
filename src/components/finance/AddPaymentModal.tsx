@@ -22,6 +22,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { createPaymentIntentTracker } from '@/lib/api/payment-intent';
 import { useCreatePayment } from '@/hooks/useFinance';
 import { useStudents } from '@/hooks/useStudents';
 import type { CreatePaymentDto, Payment, PaymentMethod } from '@/types/finance';
@@ -51,6 +52,7 @@ export function AddPaymentModal({ open, onClose, studentId, studentName }: AddPa
   const t = useTranslations('finance');
   const tCommon = useTranslations('common');
   const createPayment = useCreatePayment();
+  const [intent] = useState(createPaymentIntentTracker);
   const studentsQuery = useStudents({ page: 1, limit: 500 }, open && !studentId);
 
   // After successful creation, store the returned payment to drive ReceiptDialog
@@ -89,8 +91,9 @@ export function AddPaymentModal({ open, onClose, studentId, studentName }: AddPa
       method: values.method,
       description: values.description || undefined,
     };
-    createPayment.mutate(dto, {
+    createPayment.mutate(intent.prepare(dto), {
       onSuccess: (payment: Payment) => {
+        intent.reset();
         reset();
         onClose(); // Close the create modal first
         setCreatedPayment(payment); // Then open receipt dialog
@@ -98,7 +101,12 @@ export function AddPaymentModal({ open, onClose, studentId, studentName }: AddPa
     });
   };
 
-  const handleClose = () => { reset(); onClose(); };
+  const handleClose = () => {
+    if (createPayment.isPending) return;
+    intent.reset();
+    reset();
+    onClose();
+  };
 
   const handleReceiptClose = () => {
     setCreatedPayment(null);

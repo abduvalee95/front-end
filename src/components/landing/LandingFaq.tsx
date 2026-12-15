@@ -1,25 +1,21 @@
-'use client';
-
-import { useTranslations } from '@/i18n/index';
+import type { LandingProps } from './shared';
 
 interface FaqItem {
   q: string;
   a: string;
 }
 
-interface LandingFaqProps {
+interface LandingFaqProps extends LandingProps {
   faqs: FaqItem[];
 }
 
-export function LandingFaq({ faqs }: LandingFaqProps) {
-  const t = useTranslations('landing');
-
+export function LandingFaq({ faqs, messages }: LandingFaqProps) {
   return (
     <section id="faq" className="py-24 bg-slate-50">
       <div className="max-w-[820px] mx-auto px-6 lg:px-8">
         <div className="text-center mb-12">
-          <p className="text-[11px] font-black uppercase tracking-[0.22em] brand-grad-text">{t('faq_eyebrow')}</p>
-          <h2 className="mt-3 text-[36px] lg:text-[44px] leading-[1.05] font-black tracking-tight text-slate-900">{t('faq_title')}</h2>
+          <p className="text-[11px] font-black uppercase tracking-[0.22em] brand-grad-text">{messages.faq_eyebrow}</p>
+          <h2 className="mt-3 text-[36px] lg:text-[44px] leading-[1.05] font-black tracking-tight text-slate-900">{messages.faq_title}</h2>
         </div>
         <div className="space-y-3">
           {faqs.map((item) => (

@@ -1,7 +1,9 @@
+import { siteUrl } from '@/lib/seo';
 import type { MetadataRoute } from 'next';
 
 export default function robots(): MetadataRoute.Robots {
   return {
+    sitemap: new URL('/sitemap.xml', siteUrl).href,
     rules: [
       {
         userAgent: '*',

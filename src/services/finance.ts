@@ -1,7 +1,7 @@
+import type { PaymentIntent } from '@/lib/api/payment-intent';
 import { api } from '@/lib/api/client';
 import type {
   CreateExpenseDto,
-  CreatePaymentDto,
   Expense,
   ExpenseFilters,
   PaginatedExpenses,
@@ -19,8 +19,10 @@ export const paymentService = {
     return res.data;
   },
 
-  async create(data: CreatePaymentDto): Promise<Payment> {
-    const res = await api.post<Payment>(PAYMENT_URL, data);
+  async create({ data, idempotencyKey }: PaymentIntent): Promise<Payment> {
+    const res = await api.post<Payment>(PAYMENT_URL, data, {
+      headers: { 'Idempotency-Key': idempotencyKey },
+    });
     return res.data;
   },
 

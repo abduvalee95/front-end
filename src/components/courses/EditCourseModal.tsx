@@ -1,7 +1,9 @@
 'use client';
 
+import { useTranslations } from '@/i18n/index';
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { isCoursePrice } from '@/lib/course-price';
 import { toast } from 'sonner';
 import { BookOpen, Loader2, PenLine } from 'lucide-react';
 import {
@@ -27,6 +29,7 @@ interface EditCourseModalProps {
 }
 
 export function EditCourseModal({ course }: EditCourseModalProps) {
+  const t = useTranslations('courses');
   const [open, setOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const queryClient = useQueryClient();
@@ -41,7 +44,12 @@ export function EditCourseModal({ course }: EditCourseModalProps) {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.title.trim() || !formData.price) {
-      toast.error('Title and Price are required fields');
+      toast.error(t('title_price_required'));
+      return;
+    }
+
+    if (!isCoursePrice(formData.price)) {
+      toast.error(t('invalid_price'));
       return;
     }
 
@@ -50,7 +58,7 @@ export function EditCourseModal({ course }: EditCourseModalProps) {
       await courseService.updateCourse(course.id, {
         title: formData.title,
         description: formData.description || undefined,
-        price: formData.price,
+        price: formData.price.trim(),
         status: formData.status,
       });
       toast.success('Course updated successfully');
@@ -117,6 +125,8 @@ export function EditCourseModal({ course }: EditCourseModalProps) {
               <Input
                 id={`edit-cprice-${course.id}`}
                 type="number"
+                min="0"
+                step="any"
                 value={formData.price}
                 onChange={(e) => setFormData((p) => ({ ...p, price: e.target.value }))}
                 disabled={isLoading}

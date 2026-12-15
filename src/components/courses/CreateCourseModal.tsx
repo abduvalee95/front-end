@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useTranslations } from '@/i18n/index';
 import { useQueryClient } from '@tanstack/react-query';
+import { isCoursePrice } from '@/lib/course-price';
 import { toast } from 'sonner';
 import { BookOpen, Loader2, Plus } from 'lucide-react';
 import {
@@ -56,12 +57,17 @@ export function CreateCourseModal({ open: externalOpen, onClose }: CreateCourseM
       return;
     }
 
+    if (!isCoursePrice(formData.price)) {
+      toast.error(t('invalid_price'));
+      return;
+    }
+
     try {
       setIsLoading(true);
       await courseService.createCourse({
         title: formData.title,
         description: formData.description || undefined,
-        price: formData.price,
+        price: formData.price.trim(),
         status: formData.status,
       });
       toast.success(tCommon('course_created_success'));
@@ -134,6 +140,8 @@ export function CreateCourseModal({ open: externalOpen, onClose }: CreateCourseM
               <Input
                 id="course-price"
                 type="number"
+                min="0"
+                step="any"
                 placeholder={t('price_placeholder')}
                 value={formData.price}
                 onChange={(e) => setFormData((p) => ({ ...p, price: e.target.value }))}

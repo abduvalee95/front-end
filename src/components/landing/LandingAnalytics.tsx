@@ -1,10 +1,6 @@
-'use client';
+import type { LandingProps } from './shared';
 
-import { useTranslations } from '@/i18n/index';
-
-export function LandingAnalytics() {
-  const t = useTranslations('landing');
-
+export function LandingAnalytics({ messages }: LandingProps) {
   return (
     <section id="analytics" className="relative py-24 bg-white overflow-hidden">
       <div className="max-w-[1280px] mx-auto px-6 lg:px-8 grid lg:grid-cols-2 gap-12 lg:gap-20 items-center">
@@ -13,7 +9,7 @@ export function LandingAnalytics() {
           <div className="rounded-3xl bg-white ring-hero border border-slate-200 p-6">
             <div className="flex items-center justify-between mb-5">
               <div>
-                <p className="text-[10.5px] font-black uppercase tracking-wider text-slate-500">{t('analytics_chart_label')}</p>
+                <p className="text-[10.5px] font-black uppercase tracking-wider text-slate-500">{messages.analytics_chart_label}</p>
                 <p className="text-[28px] font-black text-slate-900 mt-1 tabular-nums">94.2<span className="text-[16px] text-slate-400">%</span></p>
               </div>
               <span className="px-2.5 py-1 rounded-md text-[11px] font-black text-emerald-700 bg-emerald-100 inline-flex items-center gap-1">
@@ -47,17 +43,17 @@ export function LandingAnalytics() {
             </svg>
             <div className="grid grid-cols-3 gap-3 mt-3">
               <div className="rounded-xl bg-slate-50 p-3">
-                <p className="text-[9.5px] font-black uppercase tracking-wider text-slate-500">{t('analytics_stat1_label')}</p>
-                <p className="text-[13px] font-black text-slate-900 mt-1">{t('mockup_top_group')}</p>
+                <p className="text-[9.5px] font-black uppercase tracking-wider text-slate-500">{messages.analytics_stat1_label}</p>
+                <p className="text-[13px] font-black text-slate-900 mt-1">{messages.mockup_top_group}</p>
                 <p className="text-[11px] text-emerald-600 font-bold tabular-nums">98.1%</p>
               </div>
               <div className="rounded-xl bg-slate-50 p-3">
-                <p className="text-[9.5px] font-black uppercase tracking-wider text-slate-500">{t('analytics_stat2_label')}</p>
-                <p className="text-[13px] font-black text-slate-900 mt-1">{t('mockup_attention_group')}</p>
+                <p className="text-[9.5px] font-black uppercase tracking-wider text-slate-500">{messages.analytics_stat2_label}</p>
+                <p className="text-[13px] font-black text-slate-900 mt-1">{messages.mockup_attention_group}</p>
                 <p className="text-[11px] text-amber-600 font-bold tabular-nums">82.4%</p>
               </div>
               <div className="rounded-xl bg-slate-50 p-3">
-                <p className="text-[9.5px] font-black uppercase tracking-wider text-slate-500">{t('analytics_stat3_label')}</p>
+                <p className="text-[9.5px] font-black uppercase tracking-wider text-slate-500">{messages.analytics_stat3_label}</p>
                 <p className="text-[13px] font-black text-slate-900 mt-1 tabular-nums">4.32</p>
                 <p className="text-[11px] text-emerald-600 font-bold">↑ +0.18</p>
               </div>
@@ -67,13 +63,13 @@ export function LandingAnalytics() {
 
         {/* Copy */}
         <div className="order-1 lg:order-2">
-          <p className="text-[11px] font-black uppercase tracking-[0.22em] brand-grad-text">{t('analytics_eyebrow')}</p>
+          <p className="text-[11px] font-black uppercase tracking-[0.22em] brand-grad-text">{messages.analytics_eyebrow}</p>
           <h2 className="mt-3 text-[36px] lg:text-[44px] leading-[1.05] font-black tracking-tight text-slate-900">
-            {t('analytics_title_1')}<br />
-            {t('analytics_title_2')}
+            {messages.analytics_title_1}<br />
+            {messages.analytics_title_2}
           </h2>
           <p className="mt-5 text-[15px] lg:text-[16px] leading-relaxed text-slate-600 max-w-[520px]">
-            {t('analytics_desc')}
+            {messages.analytics_desc}
           </p>
           <ul className="mt-8 space-y-4">
             <li className="flex gap-4">
@@ -83,8 +79,8 @@ export function LandingAnalytics() {
                 </svg>
               </span>
               <div>
-                <p className="text-[15px] font-bold text-slate-900">{t('analytics_li1_title')}</p>
-                <p className="text-[13px] text-slate-600 mt-0.5">{t('analytics_li1_desc')}</p>
+                <p className="text-[15px] font-bold text-slate-900">{messages.analytics_li1_title}</p>
+                <p className="text-[13px] text-slate-600 mt-0.5">{messages.analytics_li1_desc}</p>
               </div>
             </li>
             <li className="flex gap-4">
@@ -94,8 +90,8 @@ export function LandingAnalytics() {
                 </svg>
               </span>
               <div>
-                <p className="text-[15px] font-bold text-slate-900">{t('analytics_li2_title')}</p>
-                <p className="text-[13px] text-slate-600 mt-0.5">{t('analytics_li2_desc')}</p>
+                <p className="text-[15px] font-bold text-slate-900">{messages.analytics_li2_title}</p>
+                <p className="text-[13px] text-slate-600 mt-0.5">{messages.analytics_li2_desc}</p>
               </div>
             </li>
             <li className="flex gap-4">
@@ -105,8 +101,8 @@ export function LandingAnalytics() {
                 </svg>
               </span>
               <div>
-                <p className="text-[15px] font-bold text-slate-900">{t('analytics_li3_title')}</p>
-                <p className="text-[13px] text-slate-600 mt-0.5">{t('analytics_li3_desc')}</p>
+                <p className="text-[15px] font-bold text-slate-900">{messages.analytics_li3_title}</p>
+                <p className="text-[13px] text-slate-600 mt-0.5">{messages.analytics_li3_desc}</p>
               </div>
             </li>
           </ul>

@@ -710,7 +710,6 @@
   display: block;
   border-radius: 50%;
   filter: blur(72px);
-  will-change: transform;
 }
 .landing-aurora span:nth-child(1) {
   top: -170px;
@@ -793,13 +792,21 @@
   .landing-tilt-back { transform: translateZ(-70px); }
 }
 
+/* Paint the same three colour fields directly on narrow screens and when
+   motion is reduced. This avoids compositing three oversized blur layers. */
+@media (max-width: 1023px), (prefers-reduced-motion: reduce) {
+  .landing-aurora {
+    background:
+      radial-gradient(ellipse 390px 340px at 170px 40px, hsl(var(--primary) / 0.30) 25%, transparent),
+      radial-gradient(ellipse 440px 365px at calc(100% - 240px) 105px, hsl(var(--primary-emphasis) / 0.26) 25%, transparent),
+      radial-gradient(ellipse 370px 320px at calc(36% + 240px) 340px, hsl(var(--success) / 0.16) 25%, transparent);
+  }
+  .landing-aurora span {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  /* The nth-child selectors above set `animation` as a shorthand, so this has
-     to match their specificity — `.landing-aurora span` alone loses to them
-     no matter where it sits in the file, and the blobs keep drifting. */
-  .landing-aurora span:nth-child(1),
-  .landing-aurora span:nth-child(2),
-  .landing-aurora span:nth-child(3),
   .landing-float-y,
   .landing-float-lift,
   .landing-marquee-track {

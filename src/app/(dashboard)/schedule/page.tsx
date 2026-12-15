@@ -46,17 +46,29 @@ interface TodoItem {
   created_at: number;
 }
 
-const TODO_KEY = 'bilim_nuru_todos_v1';
 /** Module-level so the fallback identity is stable across renders. */
 const NO_TODOS: TodoItem[] = [];
 
 export default function SchedulePage() {
+  const common = useTranslations('common');
+  const user = useAuthStore((s) => s.isHydrated && s.isAuthenticated ? s.user : null);
+  const orgId = user?.organization_id;
+  const userId = user?.id;
+  if (typeof orgId !== 'string' || !orgId.trim() || typeof userId !== 'string' || !userId.trim()) {
+    return user ? <p role="alert">{common('user_not_found')}</p> : null;
+  }
+
+  // The unscoped v1 list has no verifiable owner. Never read or migrate it.
+  const todoKey = `bilim_nuru_todos_v2:${JSON.stringify([orgId, userId])}`;
+  // Remount on identity changes to discard drafts, filters and the selected tab.
+  return <ScheduleContent key={todoKey} todoKey={todoKey} orgId={orgId} userId={userId} />;
+}
+
+function ScheduleContent({ todoKey, orgId, userId }: { todoKey: string; orgId: string; userId: string }) {
   const t = useTranslations('schedule_page');
   const tCommon = useTranslations('common');
   const tGroups = useTranslations('groups');
-  const user = useAuthStore((s) => s.user);
   const { isTeacher, isAdmin } = usePermissions();
-  const orgId = user?.organization_id;
 
   const [tab, setTab] = useState<Tab>('schedule');
   const chart = useChartTheme();
@@ -65,9 +77,9 @@ export default function SchedulePage() {
 
   const visibleGroups = useMemo<Group[]>(() => {
     if (!groups) return [];
-    if (isTeacher) return groups.filter((g) => g.teacher_id === user?.id);
+    if (isTeacher) return groups.filter((g) => g.teacher_id === userId);
     return groups;
-  }, [groups, isTeacher, user?.id]);
+  }, [groups, isTeacher, userId]);
 
   // Fetch schedules for all visible groups
   const scheduleResults = useQueries({
@@ -136,7 +148,7 @@ export default function SchedulePage() {
   // ─── Todo state (localStorage) ────────────────────────
   // Backed by useSyncExternalStore, so there is no read-then-setState effect
   // and no `hydrated` boolean to keep in sync — see useLocalStorageState.
-  const [todos, setTodos] = useLocalStorageState<TodoItem[]>(TODO_KEY, NO_TODOS);
+  const [todos, setTodos] = useLocalStorageState<TodoItem[]>(todoKey, NO_TODOS);
   const hydrated = useIsHydrated();
   const [newText, setNewText] = useState('');
   const [newPriority, setNewPriority] = useState<Priority>('med');

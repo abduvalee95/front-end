@@ -1,8 +1,8 @@
+import { siteUrl } from '@/lib/seo';
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
 import { Toaster } from "sonner";
-import { cookies } from 'next/headers';
-import { LOCALES, DEFAULT_LOCALE, type Locale } from '@/i18n/routing';
+import { getPageMessages } from '@/i18n/server';
 import { I18nProvider } from '@/i18n/index';
 import { Providers } from "@/components/providers";
 import "./globals.css";
@@ -15,7 +15,7 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? 'https://bilimnuru.uz'),
+  metadataBase: new URL(siteUrl),
   title: {
     template: '%s — Bilim Nuru',
     default: 'Bilim Nuru — CRM + LMS',
@@ -70,20 +70,15 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const cookieStore = await cookies();
-  const raw = cookieStore.get('NEXT_LOCALE')?.value;
-  const locale: Locale = (raw && (LOCALES as ReadonlyArray<string>).includes(raw))
-    ? (raw as Locale)
-    : DEFAULT_LOCALE;
-  const messages = ((await import(`../../messages/${locale}.json`)) as { default: Record<string, unknown> }).default;
+  const { locale, messages: { errors, notFound } } = await getPageMessages();
 
   return (
-    <html lang={locale} suppressHydrationWarning={true}>
+    <html lang={locale === 'kg' ? 'ky' : locale} suppressHydrationWarning={true}>
       <body
         className={`${inter.variable} antialiased`}
         suppressHydrationWarning
       >
-        <I18nProvider locale={locale} messages={messages}>
+        <I18nProvider locale={locale} messages={{ errors, notFound }}>
           <Providers>
             {children}
           </Providers>

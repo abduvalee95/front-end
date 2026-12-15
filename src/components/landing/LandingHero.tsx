@@ -1,13 +1,9 @@
-'use client';
-
 import type { CSSProperties } from 'react';
 import Link from 'next/link';
-import { useTranslations } from '@/i18n/index';
+import type { LandingProps } from './shared';
 import { STUDENTS, DAYS, MARQUEE_NAMES, dotColor } from './shared';
 
-export function LandingHero() {
-  const t = useTranslations('landing');
-
+export function LandingHero({ messages }: LandingProps) {
   return (
     <section className="relative overflow-hidden landing-mesh-bg landing-grain">
       {/* Decorative colour fields behind the hero — see .landing-aurora. */}
@@ -25,25 +21,25 @@ export function LandingHero() {
           {/* Copy */}
           <div className="relative z-10 min-w-0">
             <div className="inline-flex items-center gap-2 pl-1.5 pr-3 py-1 rounded-full bg-white border border-slate-200 text-[11px] font-bold ring-soft">
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-white text-[10px] brand-grad">{t('badge_new')}</span>
-              <span className="text-slate-700">{t('badge_v2')}</span>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-white text-[10px] brand-grad">{messages.badge_new}</span>
+              <span className="text-slate-700">{messages.badge_v2}</span>
               <svg viewBox="0 0 24 24" className="size-3.5 text-slate-400" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M9 6l6 6-6 6" />
               </svg>
             </div>
 
             <h1 className="mt-4 text-[32px] sm:text-[40px] lg:text-[48px] leading-[1.06] font-black tracking-[-0.025em] text-slate-900">
-              {t('hero_title_1')}<br />
-              <span className="brand-grad-text">{t('hero_title_2')}</span> {t('hero_title_3')}
+              {messages.hero_title_1}<br />
+              <span className="brand-grad-text">{messages.hero_title_2}</span> {messages.hero_title_3}
             </h1>
 
             <p className="mt-4 text-[14.5px] lg:text-[15.5px] leading-[1.55] text-slate-600 max-w-[480px]">
-              {t('hero_desc')}
+              {messages.hero_desc}
             </p>
 
             <div className="mt-5 flex flex-wrap items-center gap-2.5">
               <Link href="/login" className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-white text-[13px] font-bold brand-grad" style={{ boxShadow: '0 12px 28px -12px rgba(14,110,234,0.55)' }}>
-                {t('hero_cta')}
+                {messages.hero_cta}
                 <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
                   <path d="M5 12h14M13 6l6 6-6 6" />
                 </svg>
@@ -52,12 +48,12 @@ export function LandingHero() {
                 <span className="size-6 rounded-full bg-slate-900 text-white flex items-center justify-center">
                   <svg viewBox="0 0 24 24" className="size-3" fill="currentColor"><path d="M8 5v14l11-7z" /></svg>
                 </span>
-                {t('hero_demo')}
+                {messages.hero_demo}
               </button>
             </div>
 
             <p className="mt-3 text-[11.5px] font-semibold text-slate-500">
-              {t('hero_trust')}
+              {messages.hero_trust}
             </p>
 
             <div className="mt-6 flex items-center gap-5">
@@ -76,7 +72,7 @@ export function LandingHero() {
                   ))}
                   <span className="text-slate-800 font-bold ml-1 text-[12px]">4.9</span>
                 </div>
-                <p className="text-[11.5px] text-slate-500 font-medium mt-0.5">{t('hero_social_proof')}</p>
+                <p className="text-[11.5px] text-slate-500 font-medium mt-0.5">{messages.hero_social_proof}</p>
               </div>
             </div>
           </div>
@@ -97,8 +93,8 @@ export function LandingHero() {
                     </svg>
                   </div>
                   <div className="min-w-0">
-                    <p className="text-[11px] font-black text-slate-900">{t('float_saved')}</p>
-                    <p className="text-[10px] text-slate-500 font-medium">{t('float_saved_sub')}</p>
+                    <p className="text-[11px] font-black text-slate-900">{messages.float_saved}</p>
+                    <p className="text-[10px] text-slate-500 font-medium">{messages.float_saved_sub}</p>
                   </div>
                 </div>
               </div>
@@ -114,8 +110,8 @@ export function LandingHero() {
                     </svg>
                   </div>
                   <div className="min-w-0">
-                    <p className="text-[11px] font-black text-slate-900">{t('float_avg')}</p>
-                    <p className="text-[10px] text-slate-500 font-medium">{t('float_avg_sub')} <b className="text-emerald-600">+8%</b></p>
+                    <p className="text-[11px] font-black text-slate-900">{messages.float_avg}</p>
+                    <p className="text-[10px] text-slate-500 font-medium">{messages.float_avg_sub} <b className="text-emerald-600">+8%</b></p>
                   </div>
                 </div>
               </div>
@@ -128,7 +124,7 @@ export function LandingHero() {
                   <span className="size-2.5 rounded-full bg-amber-400/80"></span>
                   <span className="size-2.5 rounded-full bg-emerald-400/80"></span>
                   <div className="ml-3 px-2.5 py-1 rounded-md bg-white border border-slate-200 text-[10.5px] font-mono text-slate-500">
-                    {t('mockup_url')}
+                    {messages.mockup_url}
                   </div>
                   <div className="ml-auto flex items-center gap-1.5">
                     <span className="size-1.5 rounded-full bg-emerald-500"></span>
@@ -166,19 +162,19 @@ export function LandingHero() {
                   <div className="flex-1 p-4 overflow-hidden">
                     <div className="flex items-center gap-2 mb-3">
                       <div>
-                        <p className="text-[14px] font-black text-slate-900 leading-none">{t('mockup_journal_title')}</p>
-                        <p className="text-[10px] text-slate-500 mt-1 font-semibold">{t('mockup_current_month')}</p>
+                        <p className="text-[14px] font-black text-slate-900 leading-none">{messages.mockup_journal_title}</p>
+                        <p className="text-[10px] text-slate-500 mt-1 font-semibold">{messages.mockup_current_month}</p>
                       </div>
                       <div className="ml-auto flex items-center gap-1 p-0.5 rounded-lg bg-slate-100">
-                        <span className="px-2 py-1 rounded-md bg-white text-[10px] font-bold text-slate-700 shadow-sm">{t('mockup_month')}</span>
-                        <span className="px-2 py-1 text-[10px] font-bold text-slate-500">{t('mockup_week')}</span>
+                        <span className="px-2 py-1 rounded-md bg-white text-[10px] font-bold text-slate-700 shadow-sm">{messages.mockup_month}</span>
+                        <span className="px-2 py-1 text-[10px] font-bold text-slate-500">{messages.mockup_week}</span>
                       </div>
                     </div>
 
                     <div className="rounded-xl border border-slate-200 overflow-hidden bg-white">
                       {/* Header row */}
                       <div className="grid text-[9px] font-bold text-slate-500 uppercase tracking-wider bg-slate-50 border-b border-slate-200" style={{ gridTemplateColumns: '80px repeat(12, minmax(0, 1fr))' }}>
-                        <div className="px-2 py-2">{t('mockup_student')}</div>
+                        <div className="px-2 py-2">{messages.mockup_student}</div>
                         {DAYS.map((d, i) => (
                           <div key={i} className={`px-1 py-2 text-center ${i === 11 ? 'text-slate-400' : ''}`}>{d}</div>
                         ))}
@@ -200,10 +196,10 @@ export function LandingHero() {
                     </div>
 
                     <div className="mt-3 flex items-center gap-3 text-[10px] font-bold text-slate-500">
-                      <span className="inline-flex items-center gap-1"><span className="size-2.5 rounded-full bg-emerald-500"></span>{t('journal_status_present')}</span>
-                      <span className="inline-flex items-center gap-1"><span className="size-2.5 rounded-full bg-amber-400"></span>{t('journal_status_late')}</span>
-                      <span className="inline-flex items-center gap-1"><span className="size-2.5 rounded-full bg-red-400"></span>{t('journal_status_absent')}</span>
-                      <span className="ml-auto font-mono text-[10px] text-slate-400">{t('journal_saved')}</span>
+                      <span className="inline-flex items-center gap-1"><span className="size-2.5 rounded-full bg-emerald-500"></span>{messages.journal_status_present}</span>
+                      <span className="inline-flex items-center gap-1"><span className="size-2.5 rounded-full bg-amber-400"></span>{messages.journal_status_late}</span>
+                      <span className="inline-flex items-center gap-1"><span className="size-2.5 rounded-full bg-red-400"></span>{messages.journal_status_absent}</span>
+                      <span className="ml-auto font-mono text-[10px] text-slate-400">{messages.journal_saved}</span>
                     </div>
                   </div>
                 </div>
@@ -219,7 +215,7 @@ export function LandingHero() {
       <div className="relative border-t border-slate-200/70" style={{ backgroundColor: 'rgba(255,255,255,0.6)', backdropFilter: 'blur(12px)' }}>
         <div className="max-w-[1280px] mx-auto px-6 lg:px-8 py-4 flex items-center gap-6">
           <p className="text-[10.5px] font-black uppercase tracking-[0.22em] text-slate-500 shrink-0 hidden md:block">
-            {t('marquee_trust')}
+            {messages.marquee_trust}
           </p>
           <div className="landing-marquee flex-1 overflow-hidden">
             <div className="landing-marquee-track flex items-center gap-12 whitespace-nowrap w-max">

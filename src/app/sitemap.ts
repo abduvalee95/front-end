@@ -1,13 +1,6 @@
+import { siteUrl } from '@/lib/seo';
 import type { MetadataRoute } from 'next';
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const base = process.env.NEXT_PUBLIC_APP_URL ?? 'https://bilimnuru.uz';
-  return [
-    {
-      url: base,
-      lastModified: new Date(),
-      changeFrequency: 'monthly',
-      priority: 1,
-    },
-  ];
+  return [{ url: siteUrl }];
 }

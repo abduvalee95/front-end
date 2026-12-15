@@ -1,5 +1,3 @@
-'use client';
-
 interface Stat {
   num: string;
   label: string;

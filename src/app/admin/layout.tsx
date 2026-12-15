@@ -1,3 +1,4 @@
+import { FullI18nProvider } from '@/i18n/server';
 import { redirect } from 'next/navigation';
 import { cookies } from 'next/headers';
 import { AdminShell } from '@/components/admin/layout/AdminShell';
@@ -18,8 +19,10 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   if (role !== 'SUPER_ADMIN') redirect('/dashboard');
 
   return (
-    <AdminProviders>
-      <AdminShell>{children}</AdminShell>
-    </AdminProviders>
+    <FullI18nProvider>
+      <AdminProviders>
+        <AdminShell>{children}</AdminShell>
+      </AdminProviders>
+    </FullI18nProvider>
   );
 }

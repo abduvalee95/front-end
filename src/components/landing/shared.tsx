@@ -1,4 +1,8 @@
-'use client';
+import type { getPageMessages } from '@/i18n/server';
+
+export interface LandingProps {
+  messages: Awaited<ReturnType<typeof getPageMessages>>['messages']['landing'];
+}
 
 export const CheckIcon = () => (
   <svg viewBox="0 0 24 24" className="size-2.5" fill="none" stroke="currentColor" strokeWidth="3.5" strokeLinecap="round" strokeLinejoin="round">

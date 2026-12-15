@@ -6,7 +6,8 @@ import { analyticsService } from '@/services/analytics';
 import { useAuthStore } from '@/store/auth.store';
 import { queryKeys } from '@/lib/api/query-keys';
 import { invalidatePaymentViews } from '@/lib/api/invalidate-payment-views';
-import type { CreatePaymentDto, CreateExpenseDto, ExpenseFilters, PaymentFilters } from '@/types/finance';
+import type { PaymentIntent } from '@/lib/api/payment-intent';
+import type { CreateExpenseDto, ExpenseFilters, PaymentFilters } from '@/types/finance';
 
 export function usePayments(filters?: PaymentFilters, enabled = true) {
   const orgId = useAuthStore((s) => s.user?.organization_id);
@@ -44,7 +45,7 @@ export function useCreatePayment() {
   const qc = useQueryClient();
   const orgId = useAuthStore((s) => s.user?.organization_id);
   return useMutation({
-    mutationFn: (data: CreatePaymentDto) => paymentService.create(data),
+    mutationFn: (intent: PaymentIntent) => paymentService.create(intent),
     onSuccess: () => {
       toast.success('Payment added');
       return invalidatePaymentViews(qc, orgId);

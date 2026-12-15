@@ -3,6 +3,7 @@
  * Minimal layout for authentication pages
  */
 
+import { FullI18nProvider } from '@/i18n/server';
 import { Metadata } from 'next';
 
 export const metadata: Metadata = {
@@ -17,8 +18,10 @@ export default function AuthLayout({
   children: React.ReactNode;
 }) {
   return (
-    <div className="min-h-screen" suppressHydrationWarning>
-      {children}
-    </div>
+    <FullI18nProvider>
+      <div className="min-h-screen" suppressHydrationWarning>
+        {children}
+      </div>
+    </FullI18nProvider>
   );
 }
