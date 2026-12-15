@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { Loader2, PenLine, UsersRound } from 'lucide-react';
@@ -43,28 +43,41 @@ export function EditStudentModal({ student, trigger }: EditStudentModalProps) {
   const tCommon = useTranslations('common');
   const tSettings = useTranslations('settings');
 
-  const [formData, setFormData] = useState({
+  const initialForm = {
     name: student.name || '',
     phone: student.phone || '',
     address: student.address || '',
     parent: student.parent || '',
     parent_phone: student.parent_phone || '',
     status: student.status as StudentStatus,
-  });
+  };
+  const [formData, setFormData] = useState(initialForm);
+  const baseline = useRef(initialForm);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formData.name.trim() || !formData.phone.trim() || !formData.address.trim()) {
+    if (!formData.name.trim() || !formData.phone.trim()) {
       toast.error(t('fill_required'));
+      return;
+    }
+
+    // Compare with the opening snapshot, not a background refetch. A list row
+    // may omit contacts, so untouched fields must never be sent as blanks.
+    const patch: Partial<Student> = {};
+    for (const field of ['name', 'phone', 'address', 'parent', 'parent_phone'] as const) {
+      if (formData[field].trim() !== baseline.current[field].trim()) {
+        patch[field] = formData[field].trim();
+      }
+    }
+    if (formData.status !== baseline.current.status) patch.status = formData.status;
+    if (Object.keys(patch).length === 0) {
+      setOpen(false);
       return;
     }
 
     try {
       setIsLoading(true);
-      await studentService.updateStudent(student.id, {
-        ...formData,
-        parent_phone: formData.parent_phone.trim() || undefined,
-      });
+      await studentService.updateStudent(student.id, patch);
       toast.success(t('updated_success'));
       setOpen(false);
       queryClient.invalidateQueries({ queryKey: queryKeys.students.all(orgId) });
@@ -76,7 +89,14 @@ export function EditStudentModal({ student, trigger }: EditStudentModalProps) {
   };
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={(nextOpen) => {
+      if (isLoading) return;
+      if (nextOpen) {
+        baseline.current = initialForm;
+        setFormData(initialForm);
+      }
+      setOpen(nextOpen);
+    }}>
       <DialogTrigger
         render={
           trigger || (
@@ -120,7 +140,7 @@ export function EditStudentModal({ student, trigger }: EditStudentModalProps) {
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor={`edit-address-${student.id}`}>{t('address')} *</Label>
+            <Label htmlFor={`edit-address-${student.id}`}>{t('address')}</Label>
             <Input
               id={`edit-address-${student.id}`}
               placeholder="E.g. Bishkek, Chuy st. 12"
@@ -133,7 +153,7 @@ export function EditStudentModal({ student, trigger }: EditStudentModalProps) {
             <Label htmlFor={`edit-parent-${student.id}`}>{t('parent_info_label')}</Label>
             <Input
               id={`edit-parent-${student.id}`}
-              placeholder="E.g. Father: +996 90 000 00 00"
+              placeholder={t('parent_name_placeholder')}
               value={formData.parent}
               onChange={(e) => setFormData((prev) => ({ ...prev, parent: e.target.value }))}
               disabled={isLoading}

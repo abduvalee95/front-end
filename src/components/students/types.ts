@@ -6,6 +6,7 @@ export type PaymentStatus = 'paid' | 'partial' | 'unpaid' | 'unknown';
 export type StudentRow = Pick<Student, 'id' | 'name' | 'phone' | 'status'> & {
   address?: string;
   parent?: string;
+  parent_phone?: string;
   groups: string[];
   courses: string[];
   teachers: string[];

@@ -1,5 +1,6 @@
 'use client';
 
+import { subjectsToCreate, teacherPhoneRules, trimTeacherText } from './teacher-form';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Loader2, GraduationCap, UserCircle2 } from 'lucide-react';
@@ -27,7 +28,6 @@ import { useUpdateTeacher } from '@/hooks/useTeachers';
 import { useSubjects, useCreateSubject } from '@/hooks/useSubjects';
 import { SubjectCombobox } from './SubjectCombobox';
 import type { TeacherProfile, UpdateTeacherDto, SalaryType } from '@/types/teacher';
-import type { Subject } from '@/types/subject';
 import { useTranslations } from '@/i18n/index';
 
 interface EditTeacherModalProps {
@@ -44,69 +44,71 @@ type FormValues = {
 };
 
 export function EditTeacherModal({ teacher, onClose }: EditTeacherModalProps) {
+  if (!teacher) return null;
+  return <EditTeacherForm key={teacher.id} teacher={teacher} onClose={onClose} />;
+}
+
+function EditTeacherForm({ teacher, onClose }: { teacher: TeacherProfile; onClose: () => void }) {
+  const [subjectError, setSubjectError] = useState('');
   const updateTeacher = useUpdateTeacher();
   const createSubject = useCreateSubject();
-  const { data: orgSubjects = [] } = useSubjects();
+  const { data: orgSubjects } = useSubjects();
   const t = useTranslations('teachers');
   const tCommon = useTranslations('common');
   const tSettings = useTranslations('settings');
-  const [selectedSubjects, setSelectedSubjects] = useState<string[]>([]);
-  const [salaryType, setSalaryType] = useState<SalaryType>('FIXED');
-  const [fixedSalary, setFixedSalary] = useState<number | undefined>(undefined);
-  const [percentRate, setPercentRate] = useState<number | undefined>(undefined);
+  const [selectedSubjects, setSelectedSubjects] = useState<string[]>(teacher.subjects ?? []);
+  const [salaryType, setSalaryType] = useState<SalaryType>(teacher.salary_type ?? 'FIXED');
+  const [fixedSalary, setFixedSalary] = useState<number | undefined>(teacher.fixed_salary ?? undefined);
+  const [percentRate, setPercentRate] = useState<number | undefined>(teacher.percent_rate ?? undefined);
 
   const {
     register,
     handleSubmit,
-    reset,
-    formState: { errors },
-  } = useForm<FormValues>();
+    formState: { errors, isSubmitting },
+  } = useForm<FormValues>({
+    defaultValues: {
+      full_name: teacher.full_name ?? '',
+      phone: teacher.phone ?? '',
+      hourly_rate: teacher.hourly_rate ?? undefined,
+      qualifications: teacher.qualifications ?? '',
+      bio: teacher.bio ?? '',
+    },
+  });
 
-  // Adjust state during render instead of useEffect
-  const [prevTeacher, setPrevTeacher] = useState(teacher);
-  if (prevTeacher !== teacher) {
-    setPrevTeacher(teacher);
-    if (teacher) {
-      reset({
-        full_name: teacher.full_name || '',
-        phone: teacher.phone || '',
-        hourly_rate: teacher.hourly_rate ?? undefined,
-        qualifications: teacher.qualifications || '',
-        bio: teacher.bio || '',
-      });
-      setSelectedSubjects(teacher.subjects ?? []);
-      setSalaryType(teacher.salary_type ?? 'FIXED');
-      setFixedSalary(teacher.fixed_salary ?? undefined);
-      setPercentRate(teacher.percent_rate ?? undefined);
-    }
-  }
-
+  const busy = isSubmitting || updateTeacher.isPending;
   const onSubmit = async (values: FormValues) => {
-    if (!teacher) return;
+    if (busy) return;
 
-    // Auto-create subjects that don't exist in org yet
-    const existingNames = new Set((orgSubjects as Subject[]).map((s) => s.name));
-    const newSubjects = selectedSubjects.filter((name) => !existingNames.has(name));
-    for (const name of newSubjects) {
-      await createSubject.mutateAsync({ name });
+    const newSubjects = subjectsToCreate(selectedSubjects, orgSubjects, teacher.subjects);
+    if (!newSubjects) {
+      setSubjectError(t('subjects_unavailable'));
+      return;
+    }
+    try {
+      for (const name of newSubjects) {
+        await createSubject.mutateAsync({ name });
+      }
+    } catch {
+      setSubjectError(tCommon('error'));
+      return;
     }
 
     const payload: UpdateTeacherDto = {
-      full_name: values.full_name || undefined,
-      phone: values.phone || undefined,
-      subjects: selectedSubjects.length > 0 ? selectedSubjects : undefined,
+      full_name: values.full_name,
+      phone: values.phone,
+      subjects: selectedSubjects,
       hourly_rate: salaryType === 'HOURLY' ? (values.hourly_rate ? Number(values.hourly_rate) : undefined) : undefined,
       salary_type: salaryType,
       fixed_salary: salaryType === 'FIXED' ? fixedSalary : undefined,
       percent_rate: salaryType === 'GROUP_PERCENT' ? percentRate : undefined,
-      qualifications: values.qualifications || undefined,
-      bio: values.bio || undefined,
+      qualifications: trimTeacherText(values.qualifications),
+      bio: trimTeacherText(values.bio),
     };
     updateTeacher.mutate({ id: teacher.id, data: payload }, { onSuccess: onClose });
   };
 
   return (
-    <Sheet open={!!teacher} onOpenChange={(v) => !v && onClose()}>
+    <Sheet open onOpenChange={(v) => !v && !busy && onClose()}>
       <SheetContent side="right" className="w-full sm:max-w-md flex flex-col gap-0 p-0">
         <SheetHeader className="px-6 py-5 border-b">
           <div className="flex items-center gap-3">
@@ -131,10 +133,10 @@ export function EditTeacherModal({ teacher, onClose }: EditTeacherModalProps) {
                 <UserCircle2 className="size-3" /> {tCommon('basic_info')}
               </p>
               <Field label={`${t('full_name')} *`} error={errors.full_name?.message}>
-                <Input {...register('full_name', { required: tCommon('required') })} />
+                <Input {...register('full_name', { setValueAs: trimTeacherText, required: tCommon('required') })} />
               </Field>
-              <Field label={t('phone')}>
-                <Input {...register('phone')} placeholder="+996XXXXXXXXX" />
+              <Field label={`${t('phone')} *`} error={errors.phone?.message}>
+                <Input type="tel" {...register('phone', teacherPhoneRules(t('phone_required'), t('phone_format')))} placeholder="+996XXXXXXXXX" />
               </Field>
             </div>
 
@@ -144,8 +146,8 @@ export function EditTeacherModal({ teacher, onClose }: EditTeacherModalProps) {
               <p className="text-caption text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
                 <GraduationCap className="size-3" /> {t('professional')}
               </p>
-              <Field label={tCommon('subjects')}>
-                <SubjectCombobox value={selectedSubjects} onChange={setSelectedSubjects} />
+              <Field label={tCommon('subjects')} error={subjectError}>
+                <SubjectCombobox value={selectedSubjects} onChange={(next) => { setSelectedSubjects(next); setSubjectError(''); }} />
               </Field>
               <div className="space-y-1.5">
                 <Label className="text-caption">{t('salary_type_label')}</Label>
@@ -193,11 +195,11 @@ export function EditTeacherModal({ teacher, onClose }: EditTeacherModalProps) {
         </div>
 
         <SheetFooter className="px-6 py-4 border-t flex flex-row gap-2 justify-end">
-          <Button variant="outline" size="sm" onClick={onClose} disabled={updateTeacher.isPending}>
+          <Button variant="outline" size="sm" onClick={onClose} disabled={busy}>
             {tCommon('cancel')}
           </Button>
-          <Button type="submit" form="edit-teacher-form" className="edu-gradient-btn rounded-lg" disabled={updateTeacher.isPending}>
-            {updateTeacher.isPending && <Loader2 className="mr-2 size-3.5 animate-spin" />}
+          <Button type="submit" form="edit-teacher-form" className="edu-gradient-btn rounded-lg" disabled={busy}>
+            {busy && <Loader2 className="mr-2 size-3.5 animate-spin" />}
             {tSettings('save_changes')}
           </Button>
         </SheetFooter>

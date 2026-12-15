@@ -111,27 +111,29 @@ export function StudentsFilters({
         </div>
 
         {/* Payment filter pills */}
-        <div className="flex items-center rounded-control border border-border bg-muted p-0.5">
-          {(
-            [
-              { val: '', label: t('pay_filter_all') },
-              { val: 'paid', label: t('pay_paid') },
-              { val: 'partial', label: t('pay_partial') },
-              { val: 'unpaid', label: t('pay_unpaid') },
-            ]
-          ).map(({ val, label }) => (
-            <Button
-              key={val}
-              type="button"
-              size="sm"
-              variant={paymentFilter === val ? 'primary' : 'ghost'}
-              aria-pressed={paymentFilter === val}
-              onClick={() => onPaymentFilterChange(val as PaymentStatus | '')}
-            >
-              {label}
-            </Button>
-          ))}
-        </div>
+        {canManageScope && (
+          <div className="flex items-center rounded-control border border-border bg-muted p-0.5">
+            {(
+              [
+                { val: '', label: t('pay_filter_all') },
+                { val: 'paid', label: t('pay_paid') },
+                { val: 'partial', label: t('pay_partial') },
+                { val: 'unpaid', label: t('pay_unpaid') },
+              ]
+            ).map(({ val, label }) => (
+              <Button
+                key={val}
+                type="button"
+                size="sm"
+                variant={paymentFilter === val ? 'primary' : 'ghost'}
+                aria-pressed={paymentFilter === val}
+                onClick={() => onPaymentFilterChange(val as PaymentStatus | '')}
+              >
+                {label}
+              </Button>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="flex items-center gap-2">

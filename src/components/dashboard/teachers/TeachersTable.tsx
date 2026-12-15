@@ -1,9 +1,9 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState } from 'react';
 import { useTranslations } from '@/i18n/index';
 import { useDebounceSearch } from '@/hooks/useDebounceSearch';
-import { useTeachers, useDeletedTeachers, useToggleTeacherStatus } from '@/hooks/useTeachers';
+import { useTeachers, useDeletedTeachers } from '@/hooks/useTeachers';
 import type { TeacherProfile, TeacherStatus } from '@/types/teacher';
 import { useAuthStore } from '@/store/auth.store';
 import { format } from 'date-fns';
@@ -43,19 +43,21 @@ import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { TeacherStatusBadge } from './TeacherStatusBadge';
-import { TeacherStatusConfirmDialog } from './TeacherStatusConfirmDialog';
+import { teacherPermissions } from './teacher-form';
 
 const COL_COUNT = 5;
 
 interface TeachersTableProps {
   onEditClick: (teacher: TeacherProfile) => void;
   onViewClick: (teacher: TeacherProfile) => void;
+  onToggleStatus: (teacher: TeacherProfile) => void;
   onDeleteClick: (teacher: TeacherProfile) => void;
 }
 
 export default function TeachersTable({
   onEditClick,
   onViewClick,
+  onToggleStatus,
   onDeleteClick,
 }: TeachersTableProps) {
   const t = useTranslations('teachers');
@@ -85,19 +87,6 @@ export default function TeachersTable({
   }, isDeletedView);
 
   const { data, isLoading, isError, refetch } = isDeletedView ? deletedQuery : normalQuery;
-
-  const toggleStatus = useToggleTeacherStatus();
-  const [statusTarget, setStatusTarget] = useState<TeacherProfile | null>(null);
-
-  const handleStatusConfirm = useCallback(() => {
-    if (!statusTarget) return;
-    const newStatus: TeacherStatus =
-      statusTarget.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE';
-    toggleStatus.mutate(
-      { id: statusTarget.id, status: newStatus },
-      { onSettled: () => setStatusTarget(null) },
-    );
-  }, [statusTarget, toggleStatus]);
 
   const items = data?.items ?? [];
   const meta = data?.meta;
@@ -259,7 +248,7 @@ export default function TeachersTable({
                           teacher={teacher}
                           onView={() => onViewClick(teacher)}
                           onEdit={() => onEditClick(teacher)}
-                          onToggleStatus={() => setStatusTarget(teacher)}
+                          onToggleStatus={() => onToggleStatus(teacher)}
                           onDelete={() => onDeleteClick(teacher)}
                         />
                       )}
@@ -323,7 +312,7 @@ export default function TeachersTable({
                           teacher={teacher}
                           onView={() => onViewClick(teacher)}
                           onEdit={() => onEditClick(teacher)}
-                          onToggleStatus={() => setStatusTarget(teacher)}
+                          onToggleStatus={() => onToggleStatus(teacher)}
                           onDelete={() => onDeleteClick(teacher)}
                         />
                       </div>
@@ -372,13 +361,6 @@ export default function TeachersTable({
           </div>
         )}
       </div>
-
-      <TeacherStatusConfirmDialog
-        teacher={statusTarget}
-        isLoading={toggleStatus.isPending}
-        onConfirm={handleStatusConfirm}
-        onCancel={() => setStatusTarget(null)}
-      />
     </>
   );
 }
@@ -397,6 +379,7 @@ function TeacherActionsMenu({
   onDelete: () => void;
 }) {
   const tMenu = useTranslations('teachers');
+  const { canEdit, canDelete } = teacherPermissions(useAuthStore(state => state.user?.role));
   return (
     <DropdownMenu>
       <DropdownMenuTrigger render={
@@ -409,25 +392,31 @@ function TeacherActionsMenu({
           <Eye className="mr-2 size-4" />
           {tMenu('view_profile')}
         </DropdownMenuItem>
-        <DropdownMenuItem onClick={onEdit}>
-          <Pencil className="mr-2 size-4" />
-          {tMenu('edit_profile')}
-        </DropdownMenuItem>
-        <DropdownMenuSeparator />
-        <DropdownMenuItem
-          onClick={onToggleStatus}
-          className={teacher.status === 'ACTIVE' ? 'text-warning-emphasis focus:text-warning-emphasis' : 'text-success-emphasis focus:text-success-emphasis'}
-        >
-          <Power className="mr-2 size-4" />
-          {teacher.status === 'ACTIVE' ? tMenu('deactivate') : tMenu('activate')}
-        </DropdownMenuItem>
-        <DropdownMenuItem
-          onClick={onDelete}
-          className="text-destructive focus:text-destructive"
-        >
-          <Trash2 className="mr-2 size-4" />
-          {tMenu('delete_teacher')}
-        </DropdownMenuItem>
+        {canEdit && (
+          <DropdownMenuItem onClick={onEdit}>
+            <Pencil className="mr-2 size-4" />
+            {tMenu('edit_profile')}
+          </DropdownMenuItem>
+        )}
+        {canEdit && <DropdownMenuSeparator />}
+        {canEdit && (
+          <DropdownMenuItem
+            onClick={onToggleStatus}
+            className={teacher.status === 'ACTIVE' ? 'text-warning-emphasis focus:text-warning-emphasis' : 'text-success-emphasis focus:text-success-emphasis'}
+          >
+            <Power className="mr-2 size-4" />
+            {teacher.status === 'ACTIVE' ? tMenu('deactivate') : tMenu('activate')}
+          </DropdownMenuItem>
+        )}
+        {canDelete && (
+          <DropdownMenuItem
+            onClick={onDelete}
+            className="text-destructive focus:text-destructive"
+          >
+            <Trash2 className="mr-2 size-4" />
+            {tMenu('delete_teacher')}
+          </DropdownMenuItem>
+        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );

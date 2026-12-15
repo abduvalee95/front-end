@@ -3,6 +3,9 @@
 import { useMemo, useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
+import { usePermissions } from '@/hooks/usePermissions';
+import { CreateStudentModal } from '@/components/students/CreateStudentModal';
+import { EditStudentModal } from '@/components/students/EditStudentModal';
 import { useStudentDetail } from '@/hooks/useStudents';
 import { usePayments, useDeletePayment } from '@/hooks/useFinance';
 import { AddPaymentModal } from '@/components/finance/AddPaymentModal';
@@ -58,6 +61,7 @@ export default function StudentDetailPage() {
   const queryClient = useQueryClient();
   const { user } = useAuthStore();
   const orgId = user?.organization_id;
+  const { canManageStudents, canViewFinance, isAdmin } = usePermissions();
 
   const saveDiscount = async (enrollmentId: string) => {
     setSavingDiscount(true);
@@ -87,7 +91,7 @@ export default function StudentDetailPage() {
   };
 
   const { data: student, isLoading, isError } = useStudentDetail(studentId);
-  const paymentsQuery = usePayments({ student_id: studentId, limit: 100 }, !!studentId);
+  const paymentsQuery = usePayments({ student_id: studentId, limit: 100 }, !!studentId && canViewFinance);
   const deletePayment = useDeletePayment();
 
   // Stable while loading: a fresh `[]` each render would retrigger the
@@ -143,6 +147,9 @@ export default function StudentDetailPage() {
     );
   }
 
+  const showPaymentStatus = canViewFinance && !paymentsQuery.isError &&
+    (student.enrollments.length > 0 || currentMonthData.total > 0);
+
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       {/* ── Header ── */}
@@ -153,7 +160,7 @@ export default function StudentDetailPage() {
         <div className="flex-1">
           <div className="flex flex-wrap items-center gap-3">
             <h1 className="text-h1 tracking-tight">{student.name}</h1>
-            {!paymentsQuery.isLoading && (
+            {showPaymentStatus && !paymentsQuery.isLoading && (
               <PaymentStatusBadge
                 status={currentMonthData?.status ?? 'none'}
                 paid={t('payment_badge_paid')}
@@ -170,10 +177,22 @@ export default function StudentDetailPage() {
         {/* ── Personal Info ── */}
         <Card className="md:col-span-1">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
-              <User className="size-5" />
-              {t('personal_info')}
-            </CardTitle>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <CardTitle className="flex items-center gap-2">
+                <User className="size-5" />
+                {t('personal_info')}
+              </CardTitle>
+              {canManageStudents && (
+                <EditStudentModal
+                  student={student}
+                  trigger={
+                    <Button variant="ghost" size="icon" aria-label={t('edit_student')}>
+                      <Pencil className="size-4" />
+                    </Button>
+                  }
+                />
+              )}
+            </div>
           </CardHeader>
           <CardContent className="space-y-4">
             <div>
@@ -191,26 +210,27 @@ export default function StudentDetailPage() {
               </Badge>
             </div>
 
-            <div>
-              <p className="text-caption text-muted-foreground">{t('current_month_payment')}</p>
-              <div className="mt-2">
-                {paymentsQuery.isLoading ? (
-                  <div className="size-10 rounded-full bg-muted animate-pulse" />
-                ) : (
-                  <PaymentStatusCircle
-                    status={currentMonthData?.status ?? 'none'}
-                    ratio={currentMonthData?.ratio ?? 0}
-                    paid={currentMonthData?.total ?? 0}
-                    expected={expectedMonthlyFee}
-                    paidLabel={t('month_paid_full')}
-                    partialLabel={t('month_paid_partial')}
-                    unpaidLabel={t('month_not_paid')}
-                    locale={locale}
-                  />
-                )}
+            {showPaymentStatus && (
+              <div>
+                <p className="text-caption text-muted-foreground">{t('current_month_payment')}</p>
+                <div className="mt-2">
+                  {paymentsQuery.isLoading ? (
+                    <div className="size-10 rounded-full bg-muted animate-pulse" />
+                  ) : (
+                    <PaymentStatusCircle
+                      status={currentMonthData?.status ?? 'none'}
+                      ratio={currentMonthData?.ratio ?? 0}
+                      paid={currentMonthData?.total ?? 0}
+                      expected={expectedMonthlyFee}
+                      paidLabel={t('month_paid_full')}
+                      partialLabel={t('month_paid_partial')}
+                      unpaidLabel={t('month_not_paid')}
+                      locale={locale}
+                    />
+                  )}
+                </div>
               </div>
-            </div>
-
+            )}
             <div>
               <p className="text-caption text-muted-foreground">
                 <Phone className="mr-1 inline size-3.5" />
@@ -247,6 +267,18 @@ export default function StudentDetailPage() {
                 </p>
                 <p className="mt-1 text-h4">{student.parent_phone}</p>
               </div>
+            )}
+            {canManageStudents && (student.parent?.trim() || student.parent_phone?.trim()) && (
+              <CreateStudentModal
+                key={student.id}
+                parentContact={{ parent: student.parent, parent_phone: student.parent_phone }}
+                trigger={
+                  <Button variant="secondary" className="h-auto w-full whitespace-normal py-2">
+                    <Plus className="size-4" />
+                    {t('add_sibling')}
+                  </Button>
+                }
+              />
             )}
           </CardContent>
         </Card>
@@ -299,78 +331,82 @@ export default function StudentDetailPage() {
                               {format(new Date(enrollment.enrolled_at), 'MMM dd, yyyy')}
                             </p>
 
-                            {/* Discount edit row */}
-                            {isEditing ? (
-                              <div className="mt-3 flex items-center gap-2">
-                                <Input
-                                  type="number"
-                                  min="0"
-                                  step="1"
-                                  className="h-8 w-32 rounded-lg text-body"
-                                  placeholder="0 сом"
-                                  value={discountInput}
-                                  onChange={(e) => setDiscountInput(e.target.value)}
-                                  autoFocus
-                                  disabled={savingDiscount}
-                                  onKeyDown={(e) => {
-                                    if (e.key === 'Enter') saveDiscount(enrollment.id);
-                                    if (e.key === 'Escape') setEditingDiscountId(null);
-                                  }}
-                                />
-                                <Button
-                                  size="icon"
-                                  variant="ghost"
-                                  className="size-8 text-success-emphasis hover:bg-success-muted hover:text-success-emphasis"
-                                  onClick={() => saveDiscount(enrollment.id)}
-                                  disabled={savingDiscount}
-                                >
-                                  {savingDiscount ? <Loader2 className="size-3.5 animate-spin" /> : <Check className="size-3.5" />}
-                                </Button>
-                                <Button
-                                  size="icon"
-                                  variant="ghost"
-                                  className="size-8"
-                                  onClick={() => setEditingDiscountId(null)}
-                                  disabled={savingDiscount}
-                                >
-                                  <X className="size-3.5" />
-                                </Button>
-                              </div>
-                            ) : (
-                              <button
-                                className="mt-2 flex items-center gap-1 text-caption text-muted-foreground/60 hover:text-warning-emphasis transition-colors"
-                                onClick={() => {
-                                  setDiscountInput(discount > 0 ? String(discount) : '');
-                                  setEditingDiscountId(enrollment.id);
-                                }}
-                              >
-                                <Pencil className="size-3" />
-                                {t('edit_discount')}
-                              </button>
-                            )}
+                            {isAdmin && (
+                              <>
+                                {/* Discount edit row */}
+                                {isEditing ? (
+                                  <div className="mt-3 flex items-center gap-2">
+                                    <Input
+                                      type="number"
+                                      min="0"
+                                      step="1"
+                                      className="h-8 w-32 rounded-lg text-body"
+                                      placeholder="0 сом"
+                                      value={discountInput}
+                                      onChange={(e) => setDiscountInput(e.target.value)}
+                                      autoFocus
+                                      disabled={savingDiscount}
+                                      onKeyDown={(e) => {
+                                        if (e.key === 'Enter') saveDiscount(enrollment.id);
+                                        if (e.key === 'Escape') setEditingDiscountId(null);
+                                      }}
+                                    />
+                                    <Button
+                                      size="icon"
+                                      variant="ghost"
+                                      className="size-8 text-success-emphasis hover:bg-success-muted hover:text-success-emphasis"
+                                      onClick={() => saveDiscount(enrollment.id)}
+                                      disabled={savingDiscount}
+                                    >
+                                      {savingDiscount ? <Loader2 className="size-3.5 animate-spin" /> : <Check className="size-3.5" />}
+                                    </Button>
+                                    <Button
+                                      size="icon"
+                                      variant="ghost"
+                                      className="size-8"
+                                      onClick={() => setEditingDiscountId(null)}
+                                      disabled={savingDiscount}
+                                    >
+                                      <X className="size-3.5" />
+                                    </Button>
+                                  </div>
+                                ) : (
+                                  <button
+                                    className="mt-2 flex items-center gap-1 text-caption text-muted-foreground/60 hover:text-warning-emphasis transition-colors"
+                                    onClick={() => {
+                                      setDiscountInput(discount > 0 ? String(discount) : '');
+                                      setEditingDiscountId(enrollment.id);
+                                    }}
+                                  >
+                                    <Pencil className="size-3" />
+                                    {t('edit_discount')}
+                                  </button>
+                                )}
 
-                            {/* Monthly invoicing switch */}
-                            <div className="mt-3 flex items-center gap-2">
-                              <Switch
-                                size="sm"
-                                checked={enrollment.billing_active !== false}
-                                disabled={savingBillingId === enrollment.id}
-                                onCheckedChange={(checked) =>
-                                  toggleBilling(enrollment.id, checked)
-                                }
-                                aria-label={t('billing_active_label')}
-                              />
-                              <span className="text-caption text-muted-foreground">
-                                {t('billing_active_label')}
-                              </span>
-                              {enrollment.billing_active === false && (
-                                <Badge variant="warning">
-                                  {t('billing_paused_badge')}
-                                </Badge>
-                              )}
-                            </div>
+                                {/* Monthly invoicing switch */}
+                                <div className="mt-3 flex items-center gap-2">
+                                  <Switch
+                                    size="sm"
+                                    checked={enrollment.billing_active !== false}
+                                    disabled={savingBillingId === enrollment.id}
+                                    onCheckedChange={(checked) =>
+                                      toggleBilling(enrollment.id, checked)
+                                    }
+                                    aria-label={t('billing_active_label')}
+                                  />
+                                  <span className="text-caption text-muted-foreground">
+                                    {t('billing_active_label')}
+                                  </span>
+                                  {enrollment.billing_active === false && (
+                                    <Badge variant="warning">
+                                      {t('billing_paused_badge')}
+                                    </Badge>
+                                  )}
+                                </div>
+                              </>
+                            )}
                           </div>
-                          {baseFee > 0 && (
+                          {canViewFinance && baseFee > 0 && (
                             <div className="shrink-0 text-right">
                               {discount > 0 ? (
                                 <>
@@ -405,139 +441,143 @@ export default function StudentDetailPage() {
         </Card>
       </div>
 
-      {/* ── 12-Month Payment Calendar ── */}
-      <Card>
-        <CardHeader className="pb-3">
-          <CardTitle className="flex items-center gap-2">
-            <Calendar className="size-5" />
-            {t('payment_calendar_title', { year: currentYear })}
-          </CardTitle>
-        </CardHeader>
-        <CardContent>
-          {paymentsQuery.isLoading ? (
-            <div className="grid grid-cols-4 gap-3 sm:grid-cols-6 md:grid-cols-12">
-              {Array.from({ length: 12 }).map((_, i) => (
-                <Skeleton key={i} className="h-20 rounded-2xl" />
-              ))}
-            </div>
-          ) : (
-            <MonthlyCalendar
-              data={monthlyData}
-              locale={locale}
-              labelPaid={t('month_paid_full')}
-              labelPartial={t('month_paid_partial')}
-              labelUnpaid={t('month_not_paid')}
-              labelFuture={t('month_future')}
-            />
-          )}
-        </CardContent>
-      </Card>
-
-      {/* ── Payment List ── */}
-      <Card>
-        <CardHeader className="flex flex-row items-center justify-between pb-3">
-          <div>
-            <CardTitle className="flex items-center gap-2">
-              <CreditCard className="size-5" />
-              {t('payment_history_title')}
-            </CardTitle>
-            <CardDescription>{t('payment_history_desc')}</CardDescription>
-          </div>
-          <Button
-            size="sm"
-            className="rounded-xl bg-success hover:bg-success/90 text-success-foreground h-9"
-            onClick={() => setPaymentModalOpen(true)}
-          >
-            <Plus className="mr-1.5 size-4" />
-            {t('add_payment_btn')}
-          </Button>
-        </CardHeader>
-        <CardContent>
-          {paymentsQuery.isLoading ? (
-            <div className="space-y-2">
-              {Array.from({ length: 3 }).map((_, i) => (
-                <Skeleton key={i} className="h-14 rounded-xl" />
-              ))}
-            </div>
-          ) : payments.length === 0 ? (
-            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed py-12 text-center">
-              <CreditCard className="mb-3 size-10 text-muted-foreground" />
-              <p className="text-h4">{t('no_payments_title')}</p>
-              <p className="text-caption text-muted-foreground">{t('no_payments_desc')}</p>
-            </div>
-          ) : (
-            <div className="space-y-2">
-              {payments.map((payment) => (
-                <div
-                  key={payment.id}
-                  className="flex items-center justify-between rounded-xl border border-border/50 bg-muted/20 px-4 py-3"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="flex size-9 items-center justify-center rounded-lg bg-success/10">
-                      <CreditCard className="size-4 text-success-emphasis" />
-                    </div>
-                    <div>
-                      <p className="text-h4 text-success-emphasis">+{formatAmount(payment.amount)}</p>
-                      <p className="text-caption text-muted-foreground">
-                        {format(new Date(payment.paid_at), 'dd MMM yyyy')}
-                        {payment.description && <span> · {payment.description}</span>}
-                      </p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <Badge variant="outline" className="rounded-full text-caption px-2 py-0.5">
-                      {payment.method}
-                    </Badge>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="size-7 rounded-lg text-success-emphasis/70 hover:text-success-emphasis hover:bg-success/10"
-                      title="Квитанция"
-                      onClick={() =>
-                        setReceiptPayment({
-                          ...payment,
-                          student_name: payment.student_name ?? student.name,
-                        })
-                      }
-                    >
-                      <Printer className="size-3.5" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="size-7 rounded-lg text-destructive/60 hover:text-destructive hover:bg-destructive/10"
-                      disabled={deletePayment.isPending}
-                      onClick={() => {
-                        if (!confirm(t('delete_payment_confirm'))) return;
-                        deletePayment.mutate(payment.id);
-                      }}
-                    >
-                      {deletePayment.isPending ? (
-                        <Loader2 className="size-3.5 animate-spin" />
-                      ) : (
-                        <Trash2 className="size-3.5" />
-                      )}
-                    </Button>
-                  </div>
+      {canViewFinance && (
+        <>
+          {/* ── 12-Month Payment Calendar ── */}
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="flex items-center gap-2">
+                <Calendar className="size-5" />
+                {t('payment_calendar_title', { year: currentYear })}
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {paymentsQuery.isLoading ? (
+                <div className="grid grid-cols-4 gap-3 sm:grid-cols-6 md:grid-cols-12">
+                  {Array.from({ length: 12 }).map((_, i) => (
+                    <Skeleton key={i} className="h-20 rounded-2xl" />
+                  ))}
                 </div>
-              ))}
-            </div>
-          )}
-        </CardContent>
-      </Card>
+              ) : (
+                <MonthlyCalendar
+                  data={monthlyData}
+                  locale={locale}
+                  labelPaid={t('month_paid_full')}
+                  labelPartial={t('month_paid_partial')}
+                  labelUnpaid={t('month_not_paid')}
+                  labelFuture={t('month_future')}
+                />
+              )}
+            </CardContent>
+          </Card>
 
-      <AddPaymentModal
-        open={paymentModalOpen}
-        onClose={() => setPaymentModalOpen(false)}
-        studentId={studentId}
-        studentName={student.name}
-      />
+          {/* ── Payment List ── */}
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between pb-3">
+              <div>
+                <CardTitle className="flex items-center gap-2">
+                  <CreditCard className="size-5" />
+                  {t('payment_history_title')}
+                </CardTitle>
+                <CardDescription>{t('payment_history_desc')}</CardDescription>
+              </div>
+              <Button
+                size="sm"
+                className="rounded-xl bg-success hover:bg-success/90 text-success-foreground h-9"
+                onClick={() => setPaymentModalOpen(true)}
+              >
+                <Plus className="mr-1.5 size-4" />
+                {t('add_payment_btn')}
+              </Button>
+            </CardHeader>
+            <CardContent>
+              {paymentsQuery.isLoading ? (
+                <div className="space-y-2">
+                  {Array.from({ length: 3 }).map((_, i) => (
+                    <Skeleton key={i} className="h-14 rounded-xl" />
+                  ))}
+                </div>
+              ) : payments.length === 0 ? (
+                <div className="flex flex-col items-center justify-center rounded-xl border border-dashed py-12 text-center">
+                  <CreditCard className="mb-3 size-10 text-muted-foreground" />
+                  <p className="text-h4">{t('no_payments_title')}</p>
+                  <p className="text-caption text-muted-foreground">{t('no_payments_desc')}</p>
+                </div>
+              ) : (
+                <div className="space-y-2">
+                  {payments.map((payment) => (
+                    <div
+                      key={payment.id}
+                      className="flex items-center justify-between rounded-xl border border-border/50 bg-muted/20 px-4 py-3"
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="flex size-9 items-center justify-center rounded-lg bg-success/10">
+                          <CreditCard className="size-4 text-success-emphasis" />
+                        </div>
+                        <div>
+                          <p className="text-h4 text-success-emphasis">+{formatAmount(payment.amount)}</p>
+                          <p className="text-caption text-muted-foreground">
+                            {format(new Date(payment.paid_at), 'dd MMM yyyy')}
+                            {payment.description && <span> · {payment.description}</span>}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <Badge variant="outline" className="rounded-full text-caption px-2 py-0.5">
+                          {payment.method}
+                        </Badge>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="size-7 rounded-lg text-success-emphasis/70 hover:text-success-emphasis hover:bg-success/10"
+                          title="Квитанция"
+                          onClick={() =>
+                            setReceiptPayment({
+                              ...payment,
+                              student_name: payment.student_name ?? student.name,
+                            })
+                          }
+                        >
+                          <Printer className="size-3.5" />
+                        </Button>
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="size-7 rounded-lg text-destructive/60 hover:text-destructive hover:bg-destructive/10"
+                          disabled={deletePayment.isPending}
+                          onClick={() => {
+                            if (!confirm(t('delete_payment_confirm'))) return;
+                            deletePayment.mutate(payment.id);
+                          }}
+                        >
+                          {deletePayment.isPending ? (
+                            <Loader2 className="size-3.5 animate-spin" />
+                          ) : (
+                            <Trash2 className="size-3.5" />
+                          )}
+                        </Button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
 
-      <ReceiptDialog
-        payment={receiptPayment}
-        open={receiptPayment !== null}
-        onClose={() => setReceiptPayment(null)}
-      />
+          <AddPaymentModal
+            open={paymentModalOpen}
+            onClose={() => setPaymentModalOpen(false)}
+            studentId={studentId}
+            studentName={student.name}
+          />
+
+          <ReceiptDialog
+            payment={receiptPayment}
+            open={receiptPayment !== null}
+            onClose={() => setReceiptPayment(null)}
+          />
+        </>
+      )}
     </div>
   );
 }

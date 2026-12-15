@@ -40,14 +40,17 @@ export function StudentsHero({
   const t = useTranslations('students');
   const tCommon = useTranslations('common');
 
+  const groups = useTranslations('groups');
   const stats: PageHeaderStat[] = [
     { label: tCommon('total'), value: totalCount, icon: UsersRound, tone: 'primary' },
     { label: tCommon('active'), value: activeCount, icon: UserRoundCheck, tone: 'success' },
-    { label: tCommon('groups'), value: groupCount, icon: Layers3, tone: 'neutral' },
+    { label: groups('title'), value: groupCount, icon: Layers3, tone: 'neutral' },
+  ];
+  if (canManageScope) stats.push(
     { label: t('pay_paid'), value: paidCount, icon: BadgeCheck, tone: 'success' },
     { label: t('pay_partial'), value: partialCount, icon: CircleDollarSign, tone: 'warning' },
     { label: t('pay_unpaid'), value: unpaidCount, icon: XCircle, tone: 'danger' },
-  ];
+  );
 
   return (
     <div className="space-y-4">

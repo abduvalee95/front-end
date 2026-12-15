@@ -20,15 +20,17 @@ interface StudentTableRowProps {
   index: number;
   teacherScoped: boolean;
   canManageScope: boolean;
+  canDelete: boolean;
   orgId?: string;
 }
 
-export function StudentTableRow({ student, index, teacherScoped, canManageScope, orgId }: StudentTableRowProps) {
+export function StudentTableRow({ student, index, teacherScoped, canManageScope, canDelete, orgId }: StudentTableRowProps) {
   const t = useTranslations('students');
   const queryClient = useQueryClient();
   const [isDeleting, setIsDeleting] = useState(false);
 
   const handleDelete = async () => {
+    if (!canDelete || isDeleting) return;
     if (!confirm(t('delete_confirm').replace('{name}', student.name))) return;
     try {
       setIsDeleting(true);
@@ -76,38 +78,40 @@ export function StudentTableRow({ student, index, teacherScoped, canManageScope,
           {student.status === 'ACTIVE' ? t('status_active') : t('status_inactive')}
         </span>
       </TableCell>
-      <TableCell>
-        {student.paymentStatus === 'paid' && (
-          <span
-            role="img"
-            aria-label={t('pay_paid')}
-            className="inline-flex size-7 items-center justify-center rounded-full bg-success-muted text-success-emphasis dark:bg-success/20 dark:text-success-emphasis"
-          >
-            <Check aria-hidden="true" className="size-4 stroke-[3]" />
-          </span>
-        )}
-        {student.paymentStatus === 'partial' && (
-          <span
-            role="img"
-            aria-label={`${t('pay_partial')} ${student.paymentPercent ?? 0}%`}
-            className="inline-flex h-7 min-w-[28px] items-center justify-center rounded-full bg-warning-muted px-1.5 text-caption font-semibold tabular-nums text-warning-emphasis dark:bg-warning/20 dark:text-warning-emphasis"
-          >
-            {student.paymentPercent ?? 0}%
-          </span>
-        )}
-        {student.paymentStatus === 'unpaid' && (
-          <span
-            role="img"
-            aria-label={t('pay_unpaid')}
-            className="inline-flex size-7 items-center justify-center rounded-full bg-danger-muted text-danger-emphasis dark:bg-danger/20 dark:text-danger-emphasis"
-          >
-            <X aria-hidden="true" className="size-4 stroke-[3]" />
-          </span>
-        )}
-        {student.paymentStatus === 'unknown' && (
-          <span aria-label="Unknown" className="text-muted-foreground/40 text-caption">—</span>
-        )}
-      </TableCell>
+      {canManageScope && (
+        <TableCell>
+          {student.paymentStatus === 'paid' && (
+            <span
+              role="img"
+              aria-label={t('pay_paid')}
+              className="inline-flex size-7 items-center justify-center rounded-full bg-success-muted text-success-emphasis dark:bg-success/20 dark:text-success-emphasis"
+            >
+              <Check aria-hidden="true" className="size-4 stroke-[3]" />
+            </span>
+          )}
+          {student.paymentStatus === 'partial' && (
+            <span
+              role="img"
+              aria-label={`${t('pay_partial')} ${student.paymentPercent ?? 0}%`}
+              className="inline-flex h-7 min-w-[28px] items-center justify-center rounded-full bg-warning-muted px-1.5 text-caption font-semibold tabular-nums text-warning-emphasis dark:bg-warning/20 dark:text-warning-emphasis"
+            >
+              {student.paymentPercent ?? 0}%
+            </span>
+          )}
+          {student.paymentStatus === 'unpaid' && (
+            <span
+              role="img"
+              aria-label={t('pay_unpaid')}
+              className="inline-flex size-7 items-center justify-center rounded-full bg-danger-muted text-danger-emphasis dark:bg-danger/20 dark:text-danger-emphasis"
+            >
+              <X aria-hidden="true" className="size-4 stroke-[3]" />
+            </span>
+          )}
+          {student.paymentStatus === 'unknown' && (
+            <span aria-label="Unknown" className="text-muted-foreground/40 text-caption">—</span>
+          )}
+        </TableCell>
+      )}
       <TableCell className="max-w-[200px] text-caption text-muted-foreground">
         <div>
           <p className="truncate font-medium text-foreground/80">
@@ -119,18 +123,20 @@ export function StudentTableRow({ student, index, teacherScoped, canManageScope,
       <TableCell className="text-caption tabular-nums text-muted-foreground max-w-[160px]">
         <span className="truncate block">{teacherScoped ? student.teachers.join(', ') || '—' : student.phone}</span>
       </TableCell>
-      <TableCell>
-        {student.totalDiscount > 0 ? (
-          <span className="inline-flex items-center gap-1 rounded-full bg-warning-muted px-2.5 py-0.5 text-caption font-bold text-warning-emphasis dark:bg-warning/10 dark:text-warning-emphasis">
-            −{new Intl.NumberFormat('ru-RU').format(student.totalDiscount)} с
-          </span>
-        ) : (
-          <span className="text-muted-foreground/40">—</span>
-        )}
-      </TableCell>
+      {canManageScope && (
+        <TableCell>
+          {student.totalDiscount > 0 ? (
+            <span className="inline-flex items-center gap-1 rounded-full bg-warning-muted px-2.5 py-0.5 text-caption font-bold text-warning-emphasis dark:bg-warning/10 dark:text-warning-emphasis">
+              −{new Intl.NumberFormat('ru-RU').format(student.totalDiscount)} с
+            </span>
+          ) : (
+            <span className="text-muted-foreground/40">—</span>
+          )}
+        </TableCell>
+      )}
       {canManageScope && (
         <TableCell className="pr-4 text-right">
-          <div className="flex items-center justify-end gap-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+          <div className="flex items-center justify-end gap-1">
             <EditStudentModal
               student={student}
               trigger={
@@ -138,26 +144,28 @@ export function StudentTableRow({ student, index, teacherScoped, canManageScope,
                   variant="ghost"
                   size="icon"
                   aria-label={t('edit_student')}
-                  className="size-9 rounded-lg hover:bg-primary-muted hover:text-primary-emphasis dark:hover:bg-primary/10"
+                  className="hover:bg-primary-muted hover:text-primary-emphasis"
                 >
                   <PenLine aria-hidden="true" className="size-3.5" />
                 </Button>
               }
             />
-            <Button
-              variant="ghost"
-              size="icon"
-              aria-label={t('delete_student')}
-              className="size-9 rounded-lg hover:bg-danger-muted hover:text-danger-emphasis dark:hover:bg-danger/10 dark:hover:text-danger-emphasis"
-              disabled={isDeleting}
-              onClick={handleDelete}
-            >
-              {isDeleting ? (
-                <Loader2 aria-hidden="true" className="size-3.5 animate-spin" />
-              ) : (
-                <Trash2 aria-hidden="true" className="size-3.5" />
-              )}
-            </Button>
+            {canDelete && (
+              <Button
+                variant="ghost"
+                size="icon"
+                aria-label={t('delete_student')}
+                className="size-9 rounded-lg hover:bg-danger-muted hover:text-danger-emphasis dark:hover:bg-danger/10 dark:hover:text-danger-emphasis"
+                disabled={isDeleting}
+                onClick={handleDelete}
+              >
+                {isDeleting ? (
+                  <Loader2 aria-hidden="true" className="size-3.5 animate-spin" />
+                ) : (
+                  <Trash2 aria-hidden="true" className="size-3.5" />
+                )}
+              </Button>
+            )}
           </div>
         </TableCell>
       )}

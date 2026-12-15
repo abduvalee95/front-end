@@ -1,5 +1,6 @@
 'use client';
 
+import { subjectsToCreate, teacherPhoneRules, trimTeacherText } from './teacher-form';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Loader2, GraduationCap, UserCircle2 } from 'lucide-react';
@@ -27,7 +28,6 @@ import { useSubjects, useCreateSubject } from '@/hooks/useSubjects';
 import { SubjectCombobox } from './SubjectCombobox';
 import { type SalaryType } from '@/types/teacher';
 import { useTranslations } from '@/i18n/index';
-import type { Subject } from '@/types/subject';
 
 interface CreateTeacherModalProps {
   open: boolean;
@@ -46,7 +46,7 @@ type FormValues = {
 export function CreateTeacherModal({ open, onClose }: CreateTeacherModalProps) {
   const createTeacher = useCreateTeacher();
   const createSubject = useCreateSubject();
-  const { data: orgSubjects = [] } = useSubjects();
+  const { data: orgSubjects } = useSubjects(open);
   const t = useTranslations('teachers');
   const tCommon = useTranslations('common');
   const tAuth = useTranslations('auth');
@@ -60,7 +60,7 @@ export function CreateTeacherModal({ open, onClose }: CreateTeacherModalProps) {
     register,
     handleSubmit,
     reset,
-    formState: { errors },
+    formState: { errors, isSubmitting },
   } = useForm<FormValues>({
     defaultValues: {
       full_name: '',
@@ -72,17 +72,26 @@ export function CreateTeacherModal({ open, onClose }: CreateTeacherModalProps) {
     },
   });
 
+  const busy = isSubmitting || createTeacher.isPending;
   const onSubmit = async (values: FormValues) => {
+    if (busy) return;
     if (selectedSubjects.length === 0) {
       setSubjectError(t('subject_required'));
       return;
     }
 
-    // Auto-create subjects that don't exist in org yet
-    const existingNames = new Set((orgSubjects as Subject[]).map((s) => s.name));
-    const newSubjects = selectedSubjects.filter((name) => !existingNames.has(name));
-    for (const name of newSubjects) {
-      await createSubject.mutateAsync({ name });
+    const newSubjects = subjectsToCreate(selectedSubjects, orgSubjects);
+    if (!newSubjects) {
+      setSubjectError(t('subjects_unavailable'));
+      return;
+    }
+    try {
+      for (const name of newSubjects) {
+        await createSubject.mutateAsync({ name });
+      }
+    } catch {
+      setSubjectError(tCommon('error'));
+      return;
     }
 
     createTeacher.mutate({
@@ -95,33 +104,24 @@ export function CreateTeacherModal({ open, onClose }: CreateTeacherModalProps) {
       salary_type: salaryType,
       fixed_salary: salaryType === 'FIXED' ? fixedSalary : undefined,
       percent_rate: salaryType === 'GROUP_PERCENT' ? percentRate : undefined,
-      qualifications: values.qualifications || undefined,
+      qualifications: trimTeacherText(values.qualifications) || undefined,
     }, {
-      onSuccess: () => {
-        reset();
-        setSelectedSubjects([]);
-        setSalaryType('FIXED');
-        setFixedSalary(undefined);
-        setPercentRate(undefined);
-        onClose();
-      },
+      onSuccess: closeForm,
     });
   };
 
-  const handleOpenChange = (v: boolean) => {
-    if (!v) {
-      reset();
-      setSelectedSubjects([]);
-      setSubjectError('');
-      setSalaryType('FIXED');
-      setFixedSalary(undefined);
-      setPercentRate(undefined);
-      onClose();
-    }
-  };
+  function closeForm() {
+    reset();
+    setSelectedSubjects([]);
+    setSubjectError('');
+    setSalaryType('FIXED');
+    setFixedSalary(undefined);
+    setPercentRate(undefined);
+    onClose();
+  }
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
+    <Dialog open={open} onOpenChange={(next) => !next && !busy && closeForm()}>
       <DialogContent className="sm:max-w-[540px]">
         <DialogHeader>
           <div className="flex items-center gap-3">
@@ -142,17 +142,15 @@ export function CreateTeacherModal({ open, onClose }: CreateTeacherModalProps) {
               <UserCircle2 className="size-3" /> {t('account_info')}
             </p>
             <Field label={`${t('full_name')} *`} error={errors.full_name?.message}>
-              <Input {...register('full_name', { required: tCommon('required') })} placeholder="e.g. John Doe" />
+              <Input {...register('full_name', { setValueAs: trimTeacherText, required: tCommon('required') })} placeholder="e.g. John Doe" />
             </Field>
             <Field label={`${tCommon('email')} *`} error={errors.email?.message}>
-              <Input type="email" {...register('email', { required: tCommon('required') })} placeholder="teacher@school.com" />
+              <Input type="email" {...register('email', { setValueAs: trimTeacherText, required: tCommon('required') })} placeholder="teacher@school.com" />
             </Field>
             <Field label={`${t('phone')} *`} error={errors.phone?.message}>
               <Input
-                {...register('phone', {
-                  required: t('phone_required'),
-                  pattern: { value: /^\+996\d{9}$/, message: t('phone_format') }
-                })}
+                type="tel"
+                {...register('phone', teacherPhoneRules(t('phone_required'), t('phone_format')))}
                 placeholder="+996XXXXXXXXX"
               />
             </Field>
@@ -173,7 +171,7 @@ export function CreateTeacherModal({ open, onClose }: CreateTeacherModalProps) {
               <GraduationCap className="size-3" /> {t('professional_info')}
             </p>
             <Field label={`${tCommon('subjects')} *`} error={subjectError}>
-              <SubjectCombobox value={selectedSubjects} onChange={setSelectedSubjects} />
+              <SubjectCombobox value={selectedSubjects} onChange={(next) => { setSelectedSubjects(next); setSubjectError(''); }} />
             </Field>
             <div className="space-y-1.5">
               <Label className="text-caption">{t('salary_type_label')}</Label>
@@ -225,11 +223,11 @@ export function CreateTeacherModal({ open, onClose }: CreateTeacherModalProps) {
         </form>
 
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={onClose} disabled={createTeacher.isPending} className="rounded-xl">
+          <Button type="button" variant="outline" onClick={closeForm} disabled={busy} className="rounded-xl">
             {tCommon('cancel')}
           </Button>
-          <Button type="submit" form="create-teacher-form" className="edu-gradient-btn rounded-xl" disabled={createTeacher.isPending}>
-            {createTeacher.isPending && <Loader2 className="mr-2 size-3.5 animate-spin" />}
+          <Button type="submit" form="create-teacher-form" className="edu-gradient-btn rounded-xl" disabled={busy}>
+            {busy && <Loader2 className="mr-2 size-3.5 animate-spin" />}
             {t('add_teacher')}
           </Button>
         </DialogFooter>

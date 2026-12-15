@@ -28,6 +28,8 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
+import { teacherPermissions } from './teacher-form';
+import { useAuthStore } from '@/store/auth.store';
 import { useTranslations, useLocale } from '@/i18n/index';
 import { TeacherStatusBadge } from './TeacherStatusBadge';
 import { TeacherSalaryTab } from './TeacherSalaryTab';
@@ -72,6 +74,7 @@ export function TeacherDetailSheet({
 }: TeacherDetailSheetProps) {
   const t = useTranslations('teachers');
   const locale = useLocale();
+  const { canEdit, canDelete } = teacherPermissions(useAuthStore(state => state.user?.role));
 
   const now = new Date();
   const monthFrom = format(startOfMonth(now), 'yyyy-MM-dd');
@@ -229,35 +232,39 @@ export function TeacherDetailSheet({
         </Tabs>
 
         {/* Action Buttons */}
-        <div className="px-6 py-4 border-t flex flex-wrap gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            className="flex-1"
-            onClick={() => { onClose(); onEdit(teacher); }}
-          >
-            <Pencil className="mr-2 size-3.5" />
-            {t('edit_teacher')}
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className={`flex-1 ${isActive ? 'text-warning-emphasis border-warning/30 hover:bg-warning-muted' : 'text-success-emphasis border-success/30 hover:bg-success-muted'}`}
-            onClick={() => { onClose(); onToggleStatus(teacher); }}
-          >
-            <Power className="mr-2 size-3.5" />
-            {isActive ? t('deactivate') : t('activate')}
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            className="text-destructive border-destructive/30 hover:bg-destructive/10"
-            onClick={() => { onClose(); onDelete(teacher); }}
-          >
-            <Trash2 className="mr-2 size-3.5" />
-            {t('delete_teacher')}
-          </Button>
-        </div>
+        {canEdit && (
+          <div className="px-6 py-4 border-t flex flex-wrap gap-2">
+            <Button
+              variant="outline"
+              size="sm"
+              className="flex-1"
+              onClick={() => { onClose(); onEdit(teacher); }}
+            >
+              <Pencil className="mr-2 size-3.5" />
+              {t('edit_teacher')}
+            </Button>
+            <Button
+              variant="outline"
+              size="sm"
+              className={`flex-1 ${isActive ? 'text-warning-emphasis border-warning/30 hover:bg-warning-muted' : 'text-success-emphasis border-success/30 hover:bg-success-muted'}`}
+              onClick={() => { onClose(); onToggleStatus(teacher); }}
+            >
+              <Power className="mr-2 size-3.5" />
+              {isActive ? t('deactivate') : t('activate')}
+            </Button>
+            {canDelete && (
+              <Button
+                variant="outline"
+                size="sm"
+                className="text-destructive border-destructive/30 hover:bg-destructive/10"
+                onClick={() => { onClose(); onDelete(teacher); }}
+              >
+                <Trash2 className="mr-2 size-3.5" />
+                {t('delete_teacher')}
+              </Button>
+            )}
+          </div>
+        )}
       </SheetContent>
     </Sheet>
   );

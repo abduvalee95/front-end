@@ -9,7 +9,10 @@ import { TeacherDetailSheet } from '@/components/dashboard/teachers/TeacherDetai
 import { Button } from '@/components/ui/button';
 import { Plus } from 'lucide-react';
 import { useTranslations } from '@/i18n/index';
-import { useDeleteTeacher } from '@/hooks/useTeachers';
+import { teacherPermissions } from '@/components/dashboard/teachers/teacher-form';
+import { usePermissions } from '@/hooks/usePermissions';
+import { TeacherStatusConfirmDialog } from '@/components/dashboard/teachers/TeacherStatusConfirmDialog';
+import { useDeleteTeacher, useToggleTeacherStatus } from '@/hooks/useTeachers';
 import type { TeacherProfile } from '@/types/teacher';
 
 export default function TeachersPage() {
@@ -18,14 +21,28 @@ export default function TeachersPage() {
   const [editTarget, setEditTarget] = useState<TeacherProfile | null>(null);
   const [viewTarget, setViewTarget] = useState<TeacherProfile | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<TeacherProfile | null>(null);
+  const { role, canViewTeachers } = usePermissions();
+  const { canEdit, canDelete } = teacherPermissions(role);
+  const [statusTarget, setStatusTarget] = useState<TeacherProfile | null>(null);
+  const toggleStatus = useToggleTeacherStatus();
   const deleteTeacher = useDeleteTeacher();
 
+  const handleStatusConfirm = () => {
+    if (!statusTarget || toggleStatus.isPending || !canEdit) return;
+    toggleStatus.mutate(
+      { id: statusTarget.id, status: statusTarget.status === 'ACTIVE' ? 'INACTIVE' : 'ACTIVE' },
+      { onSuccess: () => setStatusTarget(null) },
+    );
+  };
+
   const handleDeleteConfirm = useCallback(() => {
-    if (!deleteTarget) return;
+    if (!deleteTarget || !canDelete || deleteTeacher.isPending) return;
     deleteTeacher.mutate(deleteTarget.id, {
-      onSettled: () => setDeleteTarget(null),
+      onSuccess: () => setDeleteTarget(null),
     });
-  }, [deleteTarget, deleteTeacher]);
+  }, [deleteTarget, deleteTeacher, canDelete]);
+
+  if (!canViewTeachers) return null;
 
   return (
     <div className="space-y-8 animate-in fade-in duration-700">
@@ -34,27 +51,23 @@ export default function TeachersPage() {
           <h1 className="text-h1 tracking-tight text-foreground">{t('title')}</h1>
           <p className="text-muted-foreground mt-1">{t('subtitle')}</p>
         </div>
-        <div className="flex items-center gap-3">
-          <Button
-            onClick={() => setIsCreateOpen(true)}
-            
-          >
-            <Plus className="mr-2 h-4 w-4" /> {t('add_teacher')}
-          </Button>
-        </div>
+        <Button onClick={() => setIsCreateOpen(true)}>
+          <Plus className="size-4" /> {t('add_teacher')}
+        </Button>
       </div>
 
       <TeachersTable
         onEditClick={setEditTarget}
         onViewClick={setViewTarget}
         onDeleteClick={setDeleteTarget}
+        onToggleStatus={setStatusTarget}
       />
 
       <TeacherDetailSheet
         teacher={viewTarget}
         onClose={() => setViewTarget(null)}
         onEdit={setEditTarget}
-        onToggleStatus={() => {}}
+        onToggleStatus={setStatusTarget}
         onDelete={setDeleteTarget}
       />
 
@@ -68,11 +81,18 @@ export default function TeachersPage() {
         onClose={() => setIsCreateOpen(false)}
       />
 
+      <TeacherStatusConfirmDialog
+        teacher={statusTarget}
+        isLoading={toggleStatus.isPending}
+        onConfirm={handleStatusConfirm}
+        onCancel={() => { if (!toggleStatus.isPending) setStatusTarget(null); }}
+      />
+
       <DeleteTeacherConfirmDialog
         teacher={deleteTarget}
         isLoading={deleteTeacher.isPending}
         onConfirm={handleDeleteConfirm}
-        onCancel={() => setDeleteTarget(null)}
+        onCancel={() => { if (!deleteTeacher.isPending) setDeleteTarget(null); }}
       />
     </div>
   );

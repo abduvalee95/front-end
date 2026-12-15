@@ -47,7 +47,10 @@ function setup(initialPaid: number, deleting: boolean) {
   }), { wrapper });
   const mutate = () => deleting
     ? hook.result.current.remove.mutateAsync('payment-1')
-    : hook.result.current.create.mutateAsync({ student_id: 'student-1', amount: 150, method: 'CASH' });
+    : hook.result.current.create.mutateAsync({
+        data: { student_id: 'student-1', amount: 150, method: 'CASH' },
+        idempotencyKey: 'test-payment',
+      });
   return { ...hook, client, mutate };
 }
 

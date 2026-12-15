@@ -80,7 +80,7 @@ export function StudentsWorkspace() {
     staleTime: 1000 * 60 * 2,
     refetchOnWindowFocus: true,
     refetchOnMount: true,
-    enabled: canManageScope || teacherScoped,
+    enabled: canManageScope,
     retry: false,
   });
 
@@ -231,7 +231,9 @@ export function StudentsWorkspace() {
         const info = enrollmentMap.get(student.id);
         const paid = paidByStudent.get(student.id) ?? 0;
         const expected = info?.expected ?? 0;
-        const derived = deriveStatus(paid, expected, paymentsQuery.isLoading);
+        const derived = !info && paid === 0
+          ? { status: 'unknown' as const, percent: 0 }
+          : deriveStatus(paid, expected, paymentsQuery.isLoading);
         return {
           ...student,
           groups: info?.groups ?? [],
@@ -379,18 +381,22 @@ export function StudentsWorkspace() {
                 <TableHead className="text-caption font-bold uppercase tracking-wider text-muted-foreground">
                   {t('col_status')}
                 </TableHead>
+                {canManageScope && (
+                  <TableHead className="text-caption font-bold uppercase tracking-wider text-muted-foreground">
+                    {t('col_payment')} · {currentMonth}
+                  </TableHead>
+                )}
                 <TableHead className="text-caption font-bold uppercase tracking-wider text-muted-foreground">
-                  {t('col_payment')} · {currentMonth}
-                </TableHead>
-                <TableHead className="text-caption font-bold uppercase tracking-wider text-muted-foreground">
-                  {teacherScoped ? t('col_group_course') : t('col_group_course')}
+                  {t('col_group_course')}
                 </TableHead>
                 <TableHead className="text-caption font-bold uppercase tracking-wider text-muted-foreground">
                   {teacherScoped ? t('col_teacher') : t('col_phone')}
                 </TableHead>
-                <TableHead className="text-caption font-bold uppercase tracking-wider text-muted-foreground">
-                  {t('discount')}
-                </TableHead>
+                {canManageScope && (
+                  <TableHead className="text-caption font-bold uppercase tracking-wider text-muted-foreground">
+                    {t('discount')}
+                  </TableHead>
+                )}
                 {canManageScope && (
                   <TableHead className="w-20 pr-4 text-right text-caption font-bold uppercase tracking-wider text-muted-foreground">
                     {t('col_actions')}
@@ -404,8 +410,9 @@ export function StudentsWorkspace() {
                   key={student.id}
                   student={student}
                   index={(page - 1) * pageSize + idx + 1}
-                  teacherScoped={effectiveViewMode === 'teacher'}
+                  teacherScoped={teacherScoped}
                   canManageScope={canManageScope}
+                  canDelete={role === 'ADMIN' || role === 'SUPER_ADMIN'}
                   orgId={user?.organization_id}
                 />
               ))}

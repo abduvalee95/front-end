@@ -28,6 +28,8 @@ import { useTranslations } from '@/i18n/index';
 
 interface CreateStudentModalProps {
   open?: boolean;
+  trigger?: React.ReactElement;
+  parentContact?: { parent?: string; parent_phone?: string };
   onClose?: () => void;
 }
 
@@ -41,13 +43,17 @@ const emptyForm = {
   discount: '',
 };
 
+function initialForm(contact?: CreateStudentModalProps['parentContact']) {
+  return { ...emptyForm, parent: contact?.parent ?? '', parent_phone: contact?.parent_phone ?? '' };
+}
+
 interface SavedStudent {
   id: string;
   temporaryPassword?: string;
   enrollment: CreateEnrollmentPayload;
 }
 
-export function CreateStudentModal({ open: externalOpen, onClose }: CreateStudentModalProps = {}) {
+export function CreateStudentModal({ open: externalOpen, onClose, trigger, parentContact }: CreateStudentModalProps = {}) {
   const isControlled = externalOpen !== undefined;
   const [internalOpen, setInternalOpen] = useState(false);
   const open = isControlled ? externalOpen : internalOpen;
@@ -66,12 +72,13 @@ export function CreateStudentModal({ open: externalOpen, onClose }: CreateStuden
   const t = useTranslations('students');
   const tCommon = useTranslations('common');
 
-  const [formData, setFormData] = useState(emptyForm);
+  const [formData, setFormData] = useState(() => initialForm(parentContact));
   const formLocked = isLoading || savedStudent !== null;
 
   const handleOpenChange = (nextOpen: boolean) => {
     // A pending request must settle before closing, including Escape/backdrop.
     if (!nextOpen && submittingRef.current) return;
+    if (!savedStudentRef.current) setFormData(initialForm(parentContact));
     setOpen(nextOpen);
   };
 
@@ -104,7 +111,7 @@ export function CreateStudentModal({ open: externalOpen, onClose }: CreateStuden
     // React's disabled state cannot stop a second submit in the same turn.
     if (submittingRef.current) return;
     if (!savedStudentRef.current && (
-      !formData.name.trim() || !formData.phone.trim() || !formData.address.trim() || !formData.groupId
+      !formData.name.trim() || !formData.phone.trim()
     )) {
       toast.error(t('fill_required'));
       return;
@@ -120,32 +127,35 @@ export function CreateStudentModal({ open: externalOpen, onClose }: CreateStuden
     let saved = savedStudentRef.current;
     try {
       if (!saved) {
-        const { groupId, discount, parent_phone, ...studentData } = formData;
-        void discount;
+        const { groupId, name, phone, address, parent, parent_phone } = formData;
         const res = await studentService.createStudent({
-          ...studentData,
+          name: name.trim(),
+          phone: phone.trim(),
+          address: address.trim() || undefined,
+          parent: parent.trim() || undefined,
           parent_phone: parent_phone.trim() || undefined,
           status: 'ACTIVE',
         });
 
-        saved = {
-          id: res.student.id,
-          temporaryPassword: res.temporaryPassword,
-          enrollment: {
-            student_id: res.student.id,
-            group_id: groupId,
-            ...(discountNumber > 0 ? { discount_amount: discountNumber } : {}),
-          },
-        };
-        savedStudentRef.current = saved;
-        setSavedStudent(saved);
         void queryClient.invalidateQueries({ queryKey: queryKeys.students.all(orgId) });
-
-        if (saved.temporaryPassword) {
-          toast.info(`${t('temp_password')}: ${saved.temporaryPassword}`, { duration: 10000 });
+        if (res.temporaryPassword) {
+          toast.info(`${t('temp_password')}: ${res.temporaryPassword}`, { duration: 10000 });
         }
 
-        await enrollmentService.create(saved.enrollment);
+        if (groupId) {
+          saved = {
+            id: res.student.id,
+            temporaryPassword: res.temporaryPassword,
+            enrollment: {
+              student_id: res.student.id,
+              group_id: groupId,
+              ...(discountNumber > 0 ? { discount_amount: discountNumber } : {}),
+            },
+          };
+          savedStudentRef.current = saved;
+          setSavedStudent(saved);
+          await enrollmentService.create(saved.enrollment);
+        }
       } else {
         // A lost response does not prove the write failed. Reconcile first;
         // if this read fails, keep recovery available without sending a POST.
@@ -155,14 +165,16 @@ export function CreateStudentModal({ open: externalOpen, onClose }: CreateStuden
         if (!alreadyEnrolled) await enrollmentService.create(saved.enrollment);
       }
 
-      void queryClient.invalidateQueries({ queryKey: queryKeys.students.all(orgId) });
-      void queryClient.invalidateQueries({ queryKey: queryKeys.groups.all(orgId) });
-      void queryClient.invalidateQueries({ queryKey: ['enrollments', 'group', saved.enrollment.group_id] });
-      void queryClient.invalidateQueries({ queryKey: ['enrollments', 'student', saved.id] });
+      if (saved) {
+        void queryClient.invalidateQueries({ queryKey: queryKeys.students.all(orgId) });
+        void queryClient.invalidateQueries({ queryKey: queryKeys.groups.all(orgId) });
+        void queryClient.invalidateQueries({ queryKey: ['enrollments', 'group', saved.enrollment.group_id] });
+        void queryClient.invalidateQueries({ queryKey: ['enrollments', 'student', saved.id] });
+      }
       toast.success(t('created_success'));
       savedStudentRef.current = null;
       setSavedStudent(null);
-      setFormData(emptyForm);
+      setFormData(initialForm(parentContact));
       setOpen(false);
     } catch (error: unknown) {
       const message = getErrorMessage(error) || t(saved ? 'failed_enrollment' : 'failed_create');
@@ -178,12 +190,12 @@ export function CreateStudentModal({ open: externalOpen, onClose }: CreateStuden
     <Dialog open={open} onOpenChange={handleOpenChange}>
       {!isControlled && (
         <DialogTrigger
-          render={
+          render={trigger ?? (
             <Button>
               <Plus className="size-4" />
               {t('add_student')}
             </Button>
-          }
+          )}
         />
       )}
       <DialogContent>
@@ -193,8 +205,8 @@ export function CreateStudentModal({ open: externalOpen, onClose }: CreateStuden
               <UsersRound className="size-5" />
             </div>
             <div>
-              <DialogTitle>{t('create_student')}</DialogTitle>
-              <DialogDescription>{t('create_student_desc')}</DialogDescription>
+              <DialogTitle>{t(parentContact ? 'add_sibling' : 'create_student')}</DialogTitle>
+              <DialogDescription>{t(parentContact ? 'sibling_description' : 'create_student_desc')}</DialogDescription>
             </div>
           </div>
         </DialogHeader>
@@ -231,7 +243,7 @@ export function CreateStudentModal({ open: externalOpen, onClose }: CreateStuden
             />
           </div>
           <div className="space-y-2">
-            <Label htmlFor="address">{t('address')} *</Label>
+            <Label htmlFor="address">{t('address')}</Label>
             <Input
               id="address"
               placeholder="Address"
@@ -244,7 +256,7 @@ export function CreateStudentModal({ open: externalOpen, onClose }: CreateStuden
             <Label htmlFor="parent">{t('parent_info')}</Label>
             <Input
               id="parent"
-              placeholder="E.g. Father: +996 90 000 00 00"
+              placeholder={t('parent_name_placeholder')}
               value={formData.parent}
               onChange={(e) => setFormData((prev) => ({ ...prev, parent: e.target.value }))}
               disabled={formLocked}
@@ -263,17 +275,18 @@ export function CreateStudentModal({ open: externalOpen, onClose }: CreateStuden
           <div className="space-y-2">
             <Label className="flex items-center gap-1.5">
               <BookOpen className="size-3.5 text-muted-foreground" />
-              {t('group')} *
+              {t('group')}
             </Label>
             <Select
               value={formData.groupId}
-              onValueChange={(v) => setFormData((prev) => ({ ...prev, groupId: v ?? '' }))}
+              onValueChange={(v) => setFormData((prev) => ({ ...prev, groupId: v ?? '', discount: '' }))}
               disabled={formLocked}
             >
               <SelectTrigger>
-                <SelectValue placeholder={t('select_group')} />
+                <SelectValue placeholder={t('no_group')} />
               </SelectTrigger>
               <SelectContent>
+                <SelectItem value="">{t('no_group')}</SelectItem>
                 {groups.map((g) => (
                   <SelectItem key={g.id} value={g.id}>
                     {g.name}
