@@ -6,6 +6,7 @@ name: CI
 # with no CI at all: the one branch where a gate matters most was the only one
 # not covered.
 on:
+  workflow_dispatch: {}
   push:
     branches: [master, develop]
   pull_request:
@@ -109,6 +110,8 @@ jobs:
   # backend, so they fail for reasons that have nothing to do with the commit
   # under test — a backend deploy, expired seed credentials, a cold start.
   smoke:
+    # Live credentials and backend. Keep develop checks isolated.
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/master')
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     continue-on-error: true
