@@ -93,9 +93,13 @@ async function backend(path: string, method: 'GET' | 'POST', body?: JsonObject, 
     });
     if (!response.ok) {
       if (path === 'google/start' && process.env.NODE_ENV !== 'test') {
+        const diagnosticBody: unknown = await response.clone().json().catch(() => null);
+        const diagnostic = object(diagnosticBody);
         console.warn('Google OAuth upstream rejected request', {
           status: response.status,
           jsonResponse: response.headers.get('content-type')?.includes('application/json') ?? false,
+          bffGuardRejected: diagnostic?.message === 'Trusted server required',
+          nestResponse: typeof diagnostic?.statusCode === 'number',
           previewBypassAttached: Boolean(previewHeaders['x-vercel-protection-bypass']),
           previewSecretConfigured: Boolean(process.env.BACKEND_PREVIEW_ACCESS_SECRET),
           developPreview: process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_GIT_COMMIT_REF === 'develop',
