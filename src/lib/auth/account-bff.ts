@@ -3,7 +3,7 @@ import 'server-only';
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { BACKEND_URL } from '@/lib/server-env';
-import { backendPreviewHeaders } from '@/lib/auth/backend-preview';
+import { backendPreviewHeaders, testRegistrationEnabled } from '@/lib/auth/backend-preview';
 import { accountEmailEnabled } from '@/lib/auth/account-email';
 import { TOKEN_CONFIG } from '@/lib/auth/token-config';
 import { authCookieOptions, authJson, trustedAuthOrigin, validateAuthMutation } from './auth-csrf';
@@ -26,6 +26,10 @@ const text = (min: number, max: number): Rule => value => typeof value === 'stri
 const matches = (pattern: RegExp): Rule => value => typeof value === 'string' && pattern.test(value);
 const email: Rule = value => typeof value === 'string' && value.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 const actions: Record<string, Action> = {
+  'register-test': { fields: {
+    name: text(2, 100), full_name: text(2, 100), phone: matches(PHONE),
+    password: value => typeof value === 'string' && value.length >= 12 && Buffer.byteLength(value) <= 72,
+  } },
   register: { fields: { email, full_name: text(2, 100), password: text(12, 128) }, binding: 'new' },
   'verify-email': { fields: { token: matches(OPAQUE) }, binding: 'existing' },
   login: { fields: { email, password: text(1, 128) } },
@@ -266,6 +270,10 @@ export async function handleAccountRequest(request: NextRequest, segments: strin
     return authJson({ account, memberships, onboardingRequired: result.data.onboardingRequired });
   }
   if (request.method !== 'POST' || !Object.hasOwn(actions, path)) return error('NOT_FOUND', 'Unknown authentication action.', 404);
+  if (path === 'register-test' && (!testRegistrationEnabled()
+    || !backendPreviewHeaders(BACKEND_URL)['x-vercel-protection-bypass'])) {
+    return error('NOT_FOUND', 'Unknown authentication action.', 404);
+  }
   const csrfError = validateAuthMutation(request);
   if (csrfError) return csrfError;
   if (emailActions.has(path) && !accountEmailEnabled()) return backendError(503);
@@ -337,6 +345,7 @@ export async function handleAccountRequest(request: NextRequest, segments: strin
       response = authJson({ verified: true });
       clearCookie(response, BINDING_COOKIE);
       break;
+    case 'register-test':
     case 'reset-password':
       if (data.success !== true) return invalidBackend();
       response = authJson({ success: true });

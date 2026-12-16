@@ -68,3 +68,28 @@ it('authenticates backend calls without following redirects or exposing the head
   }
   for (const response of responses) expect(response.headers.has(header)).toBe(false);
 });
+
+it('restricts test registration to protected develop and rejects role injection', async () => {
+  const origin = 'https://app.example.com';
+  const token = 'c'.repeat(43);
+  const upstream = vi.fn().mockResolvedValue(Response.json({ success: true, password: 'ignored' }));
+  vi.stubGlobal('fetch', upstream);
+  vi.stubEnv('AUTH_BFF_SECRET', 'a'.repeat(40));
+  vi.stubEnv('AUTH_APP_URL', origin);
+  for (const [key, value] of Object.entries(preview)) vi.stubEnv(key, value);
+  const register = (extra = {}) => handleAccountRequest(new NextRequest(origin + '/api/auth/accounts/register-test', {
+    method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json', 'X-CSRF-Token': token, Cookie: 'auth_csrf=' + token },
+    body: JSON.stringify({ name: 'Test center', full_name: 'Test Admin', phone: '+12025550155', password: 'a'.repeat(16), ...extra }),
+  }), ['register-test']);
+  vi.stubEnv('VERCEL_ENV', 'production');
+  expect((await register()).status).toBe(404);
+  vi.stubEnv('VERCEL_ENV', 'preview');
+  vi.stubEnv('VERCEL_GIT_COMMIT_REF', 'other');
+  expect((await register()).status).toBe(404);
+  vi.stubEnv('VERCEL_GIT_COMMIT_REF', 'develop');
+  expect((await register({ role: 'SUPER_ADMIN' })).status).toBe(400);
+  expect((await register({ password: 'é'.repeat(37) })).status).toBe(400);
+  expect(upstream).not.toHaveBeenCalled();
+  expect(await (await register()).json()).toEqual({ success: true });
+  expect(upstream.mock.calls[0][0]).toBe(backend + '/api/auth/accounts/register-test');
+});

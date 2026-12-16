@@ -27,6 +27,7 @@ function loginHtml() {
 afterEach(() => { vi.unstubAllEnvs(); });
 
 it('offers Google and phone only when account email is explicitly disabled', () => {
+  vi.stubEnv('VERCEL_ENV', 'production');
   vi.stubEnv('ACCOUNT_EMAIL_ENABLED', 'false');
   const html = loginHtml();
   expect(html).toContain(messages.auth_design.google);
@@ -44,3 +45,19 @@ it.each([undefined, 'true'])('keeps email available with ACCOUNT_EMAIL_ENABLED=%
   expect(html).toContain('href="/forgot-password"');
   for (const page of emailPages) expect(page).not.toThrow();
 });
+
+it.each([['preview', 'develop', true], ['preview', 'feature', false], ['production', 'develop', false]] as const)(
+  'gates test signup on %s / %s', (env, branch, enabled) => {
+    vi.stubEnv('VERCEL_ENV', env);
+    vi.stubEnv('VERCEL_GIT_COMMIT_REF', branch);
+    vi.stubEnv('ACCOUNT_EMAIL_ENABLED', 'false');
+    expect(loginHtml().includes('href="/register"')).toBe(enabled);
+    if (!enabled) {
+      expect(RegisterPage).toThrow('redirect /login');
+      return;
+    }
+    const html = renderToStaticMarkup(<I18nProvider locale="en" messages={messages}><RegisterPage /></I18nProvider>);
+    expect(html).toContain(messages.auth_live.test_center_title);
+    expect(html).not.toContain('type="email"');
+  },
+);

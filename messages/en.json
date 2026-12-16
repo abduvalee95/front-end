@@ -1520,6 +1520,11 @@
     "login_error": "Sign-in failed. Please try again."
   },
   "auth_live": {
+    "test_center_title": "Create a test center",
+    "test_center_description": "Use test data only. You will be the center administrator.",
+    "test_center_names": "Use 2–100 characters for each name.",
+    "test_center_password": "Use at least 12 characters and no more than 72 bytes.",
+    "test_center_success": "Your test center is ready. Sign in with your phone number and password.",
     "loading": "Loading…",
     "email_description": "Sign in with your email or Google, then choose your center.",
     "phone_description": "Use the phone number and password provided by your center.",

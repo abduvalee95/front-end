@@ -15,7 +15,7 @@ import { useTranslations } from '@/i18n';
 import { pauseTenantRefresh, waitForPendingTenantRefresh } from '@/lib/auth/tenant-refresh';
 import { silentRefreshManager } from '@/lib/auth/silent-refresh';
 
-export function LiveLogin({ emailEnabled }: { emailEnabled: boolean }) {
+export function LiveLogin({ emailEnabled, testRegistration }: { emailEnabled: boolean; testRegistration: boolean }) {
   const t = useTranslations('auth_design');
   const live = useTranslations('auth_live');
   const params = useSearchParams();
@@ -98,7 +98,7 @@ export function LiveLogin({ emailEnabled }: { emailEnabled: boolean }) {
       <AuthMessage error={phoneInvalid ? undefined : error || (method === 'phone' ? loginError ?? '' : '')} />
       <Button type="submit" disabled={pending} className="h-12 w-full text-h4">{pending ? t('signing_in') : t('login')}<ArrowRight aria-hidden="true" /></Button>
     </form>
-    {emailEnabled && <p className="mt-6 text-center text-body text-muted-foreground">{t('no_account')} <AuthLink href="/register">{t('register')}</AuthLink></p>}
+    {(emailEnabled || testRegistration) && <p className="mt-6 text-center text-body text-muted-foreground">{t('no_account')} <AuthLink href="/register">{testRegistration ? live('test_center_title') : t('register')}</AuthLink></p>}
     <p className="mt-8 flex items-center justify-center gap-2 text-caption text-muted-foreground"><ShieldCheck className="size-4" aria-hidden="true" />{t('secure_login')}</p>
   </AuthShell>;
 }

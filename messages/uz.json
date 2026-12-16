@@ -1502,6 +1502,11 @@
     "login_error": "Kirish amalga oshmadi. Qayta urinib ko‘ring."
   },
   "auth_live": {
+    "test_center_title": "Test markazi yaratish",
+    "test_center_description": "Faqat sinov ma’lumotlarini kiriting. Siz markaz administratori bo‘lasiz.",
+    "test_center_names": "Markaz nomi va ism-familiya har biri 2–100 belgidan iborat bo‘lsin.",
+    "test_center_password": "Parol kamida 12 belgidan iborat va ko‘pi bilan 72 bayt bo‘lishi kerak.",
+    "test_center_success": "Test markazi tayyor. Telefon raqamingiz va parolingiz bilan kiring.",
     "loading": "Yuklanmoqda…",
     "email_description": "Email yoki Google orqali kiring, so‘ng markazingizni tanlang.",
     "phone_description": "Markazingiz bergan telefon raqami va paroldan foydalaning.",

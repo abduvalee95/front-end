@@ -14,3 +14,7 @@ export function backendPreviewHeaders(
   const secret = env.BACKEND_PREVIEW_ACCESS_SECRET?.trim();
   return secret ? { 'x-vercel-protection-bypass': secret } : {};
 }
+
+export function testRegistrationEnabled(): boolean {
+  return process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_GIT_COMMIT_REF === 'develop';
+}
