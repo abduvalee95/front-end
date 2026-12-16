@@ -79,8 +79,9 @@ async function backend(path: string, method: 'GET' | 'POST', body?: JsonObject, 
   const secret = process.env.AUTH_BFF_SECRET;
   if (!secret || secret.length < 32) return { ok: false, response: backendError(503) };
   try {
+    const previewHeaders = backendPreviewHeaders(BACKEND_URL);
     const headers: Record<string, string> = {
-      ...backendPreviewHeaders(BACKEND_URL),
+      ...previewHeaders,
       Accept: 'application/json',
       'X-Auth-BFF-Secret': secret,
     };
@@ -91,6 +92,16 @@ async function backend(path: string, method: 'GET' | 'POST', body?: JsonObject, 
       cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(10_000),
     });
     if (!response.ok) {
+      if (path === 'google/start' && process.env.NODE_ENV !== 'test') {
+        console.warn('Google OAuth upstream rejected request', {
+          status: response.status,
+          jsonResponse: response.headers.get('content-type')?.includes('application/json') ?? false,
+          previewBypassAttached: Boolean(previewHeaders['x-vercel-protection-bypass']),
+          previewSecretConfigured: Boolean(process.env.BACKEND_PREVIEW_ACCESS_SECRET),
+          developPreview: process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_GIT_COMMIT_REF === 'develop',
+          backendHost: new URL(BACKEND_URL).hostname,
+        });
+      }
       const denied = backendError(response.status);
       const retry = response.headers.get('retry-after');
       if (response.status === 429 && retry && /^\d{1,6}$/.test(retry)) denied.headers.set('Retry-After', retry);
