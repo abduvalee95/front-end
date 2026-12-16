@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
 import { BACKEND_URL } from '@/lib/server-env';
+import { backendPreviewHeaders } from '@/lib/auth/backend-preview';
 import { readJsonBody, messageFrom, isUsableToken } from '@/lib/auth/backend-response';
 import { authJson, authCookieOptions, validateAuthMutation } from '@/lib/auth/auth-csrf';
 import { ACCOUNT_COOKIE, ACCOUNT_EXPIRY_COOKIE, BINDING_COOKIE, revokeAccountSession, setTenantAuthCookies } from '@/lib/auth/account-bff';
@@ -18,7 +19,7 @@ export async function POST(request: NextRequest) {
   }
   try {
     const response = await fetch(`${BACKEND_URL}/api/auth/login`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      method: 'POST', headers: { ...backendPreviewHeaders(BACKEND_URL), 'Content-Type': 'application/json' },
       // LoginDto accepts only phone/password. Keep the legacy UI preference
       // local; cookie lifetimes follow the backend-issued JWT expiry.
       body: JSON.stringify({ phone, password }),

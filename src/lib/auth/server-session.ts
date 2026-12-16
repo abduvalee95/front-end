@@ -4,6 +4,7 @@ import { cookies } from 'next/headers';
 import { verifyAccessToken, type AccessClaims } from './verify-token';
 import { TOKEN_CONFIG } from './token-config';
 import { BACKEND_URL } from '@/lib/server-env';
+import { backendPreviewHeaders } from '@/lib/auth/backend-preview';
 
 /**
  * The caller's verified session, for route handlers that must not run
@@ -43,7 +44,7 @@ export async function getServerSession(): Promise<ServerSession | null> {
     if (!verified.claims.sub || !verified.claims.role || !verified.claims.organization_id) return null;
     try {
       const response = await fetch(`${BACKEND_URL}/api/auth/me`, {
-        headers: { Authorization: `Bearer ${token}`, Accept: 'application/json' },
+        headers: { ...backendPreviewHeaders(BACKEND_URL), Authorization: `Bearer ${token}`, Accept: 'application/json' },
         cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(5_000),
       });
       if (!response.ok) return null;

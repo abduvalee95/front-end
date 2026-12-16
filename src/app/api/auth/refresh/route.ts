@@ -1,5 +1,6 @@
 import { NextRequest } from 'next/server';
 import { BACKEND_URL } from '@/lib/server-env';
+import { backendPreviewHeaders } from '@/lib/auth/backend-preview';
 import { TOKEN_CONFIG } from '@/lib/auth/token-config';
 import { readJsonBody, isUsableToken } from '@/lib/auth/backend-response';
 import { authJson, validateAuthMutation } from '@/lib/auth/auth-csrf';
@@ -21,7 +22,7 @@ export async function POST(request: NextRequest) {
   }
   try {
     const response = await fetch(`${BACKEND_URL}/api/auth/refresh`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      method: 'POST', headers: { ...backendPreviewHeaders(BACKEND_URL), 'Content-Type': 'application/json' },
       body: JSON.stringify({ refreshToken }), cache: 'no-store', redirect: 'error',
       signal: AbortSignal.timeout(10_000),
     });

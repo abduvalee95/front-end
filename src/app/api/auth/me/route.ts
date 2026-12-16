@@ -8,6 +8,7 @@ import type { NextRequest } from 'next/server';
 import { TOKEN_CONFIG } from '@/lib/auth/token-config';
 import { serverLogger } from '@/lib/logger';
 import { BACKEND_URL } from '@/lib/server-env';
+import { backendPreviewHeaders } from '@/lib/auth/backend-preview';
 import { getAccountSessionRemaining } from '@/lib/auth/account-bff';
 
 export async function GET(request: NextRequest) {
@@ -23,6 +24,7 @@ export async function GET(request: NextRequest) {
 
     const response = await fetch(`${BACKEND_URL}/api/auth/me`, {
       headers: {
+        ...backendPreviewHeaders(BACKEND_URL),
         Authorization: `Bearer ${accessToken}`,
         'Content-Type': 'application/json',
       },

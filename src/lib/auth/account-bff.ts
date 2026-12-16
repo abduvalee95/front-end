@@ -3,6 +3,7 @@ import 'server-only';
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { BACKEND_URL } from '@/lib/server-env';
+import { backendPreviewHeaders } from '@/lib/auth/backend-preview';
 import { accountEmailEnabled } from '@/lib/auth/account-email';
 import { TOKEN_CONFIG } from '@/lib/auth/token-config';
 import { authCookieOptions, authJson, trustedAuthOrigin, validateAuthMutation } from './auth-csrf';
@@ -78,7 +79,11 @@ async function backend(path: string, method: 'GET' | 'POST', body?: JsonObject, 
   const secret = process.env.AUTH_BFF_SECRET;
   if (!secret || secret.length < 32) return { ok: false, response: backendError(503) };
   try {
-    const headers: Record<string, string> = { Accept: 'application/json', 'X-Auth-BFF-Secret': secret };
+    const headers: Record<string, string> = {
+      ...backendPreviewHeaders(BACKEND_URL),
+      Accept: 'application/json',
+      'X-Auth-BFF-Secret': secret,
+    };
     if (body !== undefined) headers['Content-Type'] = 'application/json';
     if (bearer) headers.Authorization = `Bearer ${bearer}`;
     const response = await fetch(`${BACKEND_URL}/api/auth/accounts/${path}`, {
