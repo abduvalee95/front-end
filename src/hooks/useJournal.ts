@@ -49,6 +49,9 @@ export function useUpsertJournal() {
     onSuccess: () => {
       toast.success('Журнал сохранён');
       queryClient.invalidateQueries({ queryKey: queryKeys.journal.all(orgId) });
+      queryClient.invalidateQueries({
+        queryKey: [...queryKeys.dashboard.all(orgId), 'summary'],
+      });
     },
     onError: (error: unknown) => {
       toast.error(getErrorMessage(error) || 'Ошибка при сохранении');

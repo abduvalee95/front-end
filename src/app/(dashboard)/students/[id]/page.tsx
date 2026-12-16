@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState } from 'react';
+import Link from 'next/link';
 import { useParams, useRouter } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
 import { usePermissions } from '@/hooks/usePermissions';
@@ -266,6 +267,26 @@ export default function StudentDetailPage() {
                   {t('parent_phone')}
                 </p>
                 <p className="mt-1 text-h4">{student.parent_phone}</p>
+              </div>
+            )}
+            {canManageStudents && !!student.related_students?.length && (
+              <div>
+                <p className="text-caption text-muted-foreground">{t('related_students')}</p>
+                <ul className="mt-2 space-y-2">
+                  {student.related_students.map((related) => (
+                    <li key={related.id}>
+                      <Link
+                        href={`/students/${related.id}`}
+                        className="flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-body hover:bg-muted"
+                      >
+                        <span className="min-w-0 break-words font-medium">{related.name}</span>
+                        <Badge variant="outline">
+                          {related.status === 'ACTIVE' ? t('status_active') : t('status_inactive')}
+                        </Badge>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
               </div>
             )}
             {canManageStudents && (student.parent?.trim() || student.parent_phone?.trim()) && (

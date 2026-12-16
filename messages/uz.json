@@ -255,6 +255,7 @@
     "parent_name_placeholder": "Ota-ona yoki vasiy ismi",
     "sibling_description": "Ota-ona ma’lumotlarini tekshiring. Yangi o‘quvchi uchun alohida telefon raqamini kiriting.",
     "add_sibling": "Yana bir farzand qo‘shish",
+    "related_students": "Shu ota-ona raqamidagi o‘quvchilar",
     "title": "O'quvchilar",
     "subtitle": "O'quvchilarni boshqaring",
     "add_student": "O'quvchi qo'shish",

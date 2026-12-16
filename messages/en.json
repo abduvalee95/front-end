@@ -255,6 +255,7 @@
     "parent_name_placeholder": "Parent or guardian name",
     "sibling_description": "Check the parent details and enter a different phone number for the new student.",
     "add_sibling": "Add another child",
+    "related_students": "Students with the same parent phone",
     "title": "Students",
     "subtitle": "Manage your students",
     "add_student": "Add Student",

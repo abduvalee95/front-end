@@ -125,6 +125,7 @@ export interface StudentDetail extends Student {
   expected_monthly_fee: string;
   paid_current_month: string;
   enrollments: StudentDetailEnrollment[];
+  related_students?: Pick<Student, 'id' | 'name' | 'status'>[];
 }
 
 export interface StudentStatistics {
