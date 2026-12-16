@@ -1,3 +1,4 @@
+import { accountEmailEnabled } from '@/lib/auth/account-email';
 import { FullI18nProvider } from '@/i18n/server';
 import type { Metadata } from 'next';
 import { DashboardSidebar } from "@/components/layout/DashboardSidebar";
@@ -20,6 +21,7 @@ export default function DashboardLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const emailEnabled = accountEmailEnabled();
   return (
     <FullI18nProvider>
       <SessionProvider>
@@ -30,7 +32,7 @@ export default function DashboardLayout({
 
             {/* Sidebar — desktop only */}
             <div className="hidden lg:flex">
-              <DashboardSidebar />
+              <DashboardSidebar emailEnabled={emailEnabled} />
             </div>
 
             <main className="relative flex flex-1 flex-col overflow-y-auto overflow-x-hidden scrollbar-hide scroll-momentum">
@@ -42,7 +44,7 @@ export default function DashboardLayout({
             <AICopilot />
 
             {/* Bottom nav — mobile/tablet only */}
-            <BottomNav />
+            <BottomNav emailEnabled={emailEnabled} />
           </div>
         </AuthGuard>
       </SessionProvider>

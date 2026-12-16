@@ -57,6 +57,20 @@ describe('account BFF', () => {
   });
   afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); });
 
+  it('blocks email actions upstream of the backend but keeps Google sign-in when email is off', async () => {
+    vi.stubEnv('ACCOUNT_EMAIL_ENABLED', 'false');
+    for (const action of ['register', 'verify-email', 'login', 'forgot-password', 'reset-password', 'invitations']) {
+      const result = await call(action);
+      expect(result.status).toBe(503);
+      expect(result.cookies.get(BINDING_COOKIE)).toBeUndefined();
+    }
+    expect(fetchMock).not.toHaveBeenCalled();
+    fetchMock.mockResolvedValueOnce(response({ authorizationUrl: 'https://accounts.google.com/o/oauth2/v2/auth' }));
+    const google = await call('google/start');
+    expect(google.status).toBe(200);
+    expect(google.cookies.get(BINDING_COOKIE)?.httpOnly).toBe(true);
+  });
+
   it('keeps email login account-only, strips all extra upstream fields and clears old tenant credentials', async () => {
     fetchMock.mockResolvedValueOnce(response({ ...session(), password_hash: 'private', account: { ...account, password_hash: 'private' } }));
     const result = await call('login', { email: 'user@example.com', password: 'password' }, { access_token: jwt(500), refresh_token: jwt(500) }, { Authorization: 'Bearer browser-attacker-token' });

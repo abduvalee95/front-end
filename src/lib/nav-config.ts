@@ -31,8 +31,9 @@ export const NAV_ITEMS: NavItemConfig[] = [
   { key: 'invitations', href: '/invitations', roles: ['ADMIN'] },
 ];
 
-export function navItemsForRole(role: string | undefined): NavItemConfig[] {
+export function navItemsForRole(role: string | undefined, emailEnabled: boolean): NavItemConfig[] {
   return NAV_ITEMS.filter((item) => {
+    if (item.key === 'invitations' && !emailEnabled) return false;
     if (item.roles === null) return true;
     if (!role) return false;
     return (item.roles as string[]).includes(role);

@@ -50,7 +50,7 @@ const OVERFLOW_KEYS: NavKey[] = ['journal', 'leads', 'courses', 'teachers', 'att
 
 type RenderItem = NavItemConfig & { icon: LucideIcon };
 
-export function BottomNav() {
+export function BottomNav({ emailEnabled }: { emailEnabled: boolean }) {
   const pathname = usePathname();
   const tNav = useTranslations('nav');
   const tCommon = useTranslations('common');
@@ -58,7 +58,7 @@ export function BottomNav() {
   const [open, setOpen] = useState(false);
   const { logout } = useAuth();
 
-  const allowed = navItemsForRole(role);
+  const allowed = navItemsForRole(role, emailEnabled);
   const allowedByKey = new Map<NavKey, RenderItem>(
     allowed.map((item) => [item.key, { ...item, icon: ICONS[item.key] }]),
   );

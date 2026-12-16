@@ -60,7 +60,7 @@ const SIDEBAR_GROUPS: { groupKey: string; keys: NavKey[] }[] = [
 
 type RenderItem = NavItemConfig & { icon: LucideIcon };
 
-export function DashboardSidebar() {
+export function DashboardSidebar({ emailEnabled }: { emailEnabled: boolean }) {
   const pathname = usePathname();
   const glowRef = usePointerGlow<HTMLElement>();
   const [isCollapsed, setIsCollapsed] = useState(() => {
@@ -82,7 +82,7 @@ export function DashboardSidebar() {
   const { data: orgSettings } = useOrganizationSettings();
 
   // Filter allowed items by role, then group by SIDEBAR_GROUPS
-  const allowed = navItemsForRole(user?.role);
+  const allowed = navItemsForRole(user?.role, emailEnabled);
   const allowedByKey = new Map<NavKey, RenderItem>(
     allowed.map((item) => [item.key, { ...item, icon: ICONS[item.key] }]),
   );

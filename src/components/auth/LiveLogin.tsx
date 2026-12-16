@@ -15,7 +15,7 @@ import { useTranslations } from '@/i18n';
 import { pauseTenantRefresh, waitForPendingTenantRefresh } from '@/lib/auth/tenant-refresh';
 import { silentRefreshManager } from '@/lib/auth/silent-refresh';
 
-export function LiveLogin() {
+export function LiveLogin({ emailEnabled }: { emailEnabled: boolean }) {
   const t = useTranslations('auth_design');
   const live = useTranslations('auth_live');
   const params = useSearchParams();
@@ -24,7 +24,7 @@ export function LiveLogin() {
   const { login, isLoading, loginError } = useAuth();
   const hash = useBrowserLocationPart('hash');
   const [chosenMethod, setMethod] = useState<'email' | 'phone' | null>(null);
-  const method = chosenMethod ?? (hash === '#phone' ? 'phone' : 'email');
+  const method = emailEnabled ? chosenMethod ?? (hash === '#phone' ? 'phone' : 'email') : 'phone';
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
@@ -84,9 +84,9 @@ export function LiveLogin() {
     {params.has('auth_error') && <div className="mb-5"><AuthMessage error={live(params.get('auth_error') === 'identity_conflict' ? 'error_conflict' : 'google_error')} /></div>}
     <GoogleButton onClick={google} disabled={pending} /><AuthDivider />
     <form onSubmit={submit} className="space-y-5">
-      <div className="grid grid-cols-2 gap-1 rounded-control border border-border p-1" role="group" aria-label={t('choose_method')}>
+      {emailEnabled && <div className="grid grid-cols-2 gap-1 rounded-control border border-border p-1" role="group" aria-label={t('choose_method')}>
         {(['email', 'phone'] as const).map(value => <Button key={value} type="button" variant={method === value ? 'primary' : 'ghost'} aria-pressed={method === value} disabled={pending} onClick={() => { setMethod(value); setError(''); setPhoneInvalid(false); setPassword(''); }}>{t(value)}</Button>)}
-      </div>
+      </div>}
       {method === 'email' ? <LiveField id="email" label={t('email')} type="email" value={email} onChange={setEmail} autoComplete="username" disabled={pending} /> : <LiveField id="phone" label={t('phone')} type="tel" value={phone} onChange={value => { setPhone(value); setPhoneInvalid(false); setError(''); }} autoComplete="username" placeholder="+996 555 00 00 00" maxLength={32} disabled={pending} invalid={phoneInvalid} describedBy={phoneInvalid ? 'phone-error' : undefined} />}
       {phoneInvalid && <p id="phone-error" role="alert" className="text-caption text-danger-emphasis">{t('invalid_phone')}</p>}
       <PasswordField value={password} onChange={setPassword} disabled={pending} />
@@ -98,7 +98,7 @@ export function LiveLogin() {
       <AuthMessage error={phoneInvalid ? undefined : error || (method === 'phone' ? loginError ?? '' : '')} />
       <Button type="submit" disabled={pending} className="h-12 w-full text-h4">{pending ? t('signing_in') : t('login')}<ArrowRight aria-hidden="true" /></Button>
     </form>
-    <p className="mt-6 text-center text-body text-muted-foreground">{t('no_account')} <AuthLink href="/register">{t('register')}</AuthLink></p>
+    {emailEnabled && <p className="mt-6 text-center text-body text-muted-foreground">{t('no_account')} <AuthLink href="/register">{t('register')}</AuthLink></p>}
     <p className="mt-8 flex items-center justify-center gap-2 text-caption text-muted-foreground"><ShieldCheck className="size-4" aria-hidden="true" />{t('secure_login')}</p>
   </AuthShell>;
 }

@@ -3,6 +3,7 @@ import 'server-only';
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { BACKEND_URL } from '@/lib/server-env';
+import { accountEmailEnabled } from '@/lib/auth/account-email';
 import { TOKEN_CONFIG } from '@/lib/auth/token-config';
 import { authCookieOptions, authJson, trustedAuthOrigin, validateAuthMutation } from './auth-csrf';
 
@@ -15,6 +16,7 @@ const PHONE = /^\+[1-9]\d{7,14}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const DAY = 86400;
 const MAX_BODY_BYTES = 16_384;
+const emailActions = new Set(['register', 'verify-email', 'login', 'forgot-password', 'reset-password', 'invitations']);
 const ROLES = ['ADMIN', 'MANAGER', 'TEACHER', 'STUDENT'];
 type JsonObject = Record<string, unknown>;
 type Rule = (value: unknown) => boolean;
@@ -246,6 +248,7 @@ export async function handleAccountRequest(request: NextRequest, segments: strin
   if (request.method !== 'POST' || !Object.hasOwn(actions, path)) return error('NOT_FOUND', 'Unknown authentication action.', 404);
   const csrfError = validateAuthMutation(request);
   if (csrfError) return csrfError;
+  if (emailActions.has(path) && !accountEmailEnabled()) return backendError(503);
   const action = actions[path];
   const body = await readBody(request);
   if (!body) return invalidInput();
