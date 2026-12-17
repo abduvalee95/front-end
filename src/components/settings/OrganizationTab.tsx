@@ -5,9 +5,9 @@ import { useTranslations } from '@/i18n/index';
 import { Building2, Upload, Save, Loader2, Copy, Check } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
+import { FormField } from '@/components/ui/form';
 import type { OrganizationSettings } from '@/services/organization';
 import { toast } from 'sonner';
 
@@ -54,12 +54,12 @@ export function OrganizationTab({
 
   return (
     <div className="space-y-6 transition-all duration-300 animate-in fade-in slide-in-from-bottom-4">
-      <Card className="border-border shadow-sm overflow-hidden">
+      <Card>
         <div className="h-32 bg-gradient-to-r from-primary/20 via-primary/10 to-primary/5" />
-        <CardContent className="px-6 pb-6 -mt-12">
+        <CardContent className="-mt-12 px-6 pb-6">
           <div className="flex items-end gap-4">
-            <div className="relative group">
-              <div className="size-24 rounded-2xl bg-card border-4 border-white dark:border-border shadow-lg flex items-center justify-center overflow-hidden">
+            <div className="group relative">
+              <div className="flex size-24 items-center justify-center overflow-hidden rounded-card border-4 border-card bg-card shadow-card">
                 {formData.logo_url ? (
                   // next/image would need every possible logo host listed in
                   // next.config remotePatterns. This URL is whatever an
@@ -105,64 +105,57 @@ export function OrganizationTab({
         </CardContent>
       </Card>
 
-      <Card className="border-border shadow-sm">
+      <Card>
         <CardHeader className="border-b border-border">
           <CardTitle className="text-h3">{t('organization_details')}</CardTitle>
           <CardDescription>{t('organization_details_desc')}</CardDescription>
         </CardHeader>
-        <CardContent className="p-6 space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label className="text-h4">{t('organization_name')}</Label>
-              <Input 
-                value={formData.name || ''} 
+        <CardContent className="space-y-4 p-6">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <FormField label={t('organization_name')} htmlFor="org-settings-name">
+              <Input
+                id="org-settings-name"
+                value={formData.name || ''}
                 onChange={(e) => handleOrgInputChange('name', e.target.value)}
-                className="h-11"
               />
-            </div>
-            <div className="space-y-2">
-              <Label className="text-h4">{t('business_email')}</Label>
-              <Input 
-                type="email" 
-                value={formData.email || ''} 
+            </FormField>
+            <FormField label={t('business_email')} htmlFor="org-settings-email">
+              <Input
+                id="org-settings-email"
+                type="email"
+                value={formData.email || ''}
                 onChange={(e) => handleOrgInputChange('email', e.target.value)}
-                className="h-11"
               />
-            </div>
-            <div className="space-y-2">
-              <Label className="text-h4">{t('contact_phone')}</Label>
-              <Input 
-                value={formData.phone || ''} 
+            </FormField>
+            <FormField label={t('contact_phone')} htmlFor="org-settings-phone">
+              <Input
+                id="org-settings-phone"
+                type="tel"
+                value={formData.phone || ''}
                 onChange={(e) => handleOrgInputChange('phone', e.target.value)}
-                className="h-11"
                 placeholder="+996 XX XXX XX XX"
               />
-            </div>
-            <div className="space-y-2">
-              <Label className="text-h4">{t('organization_id')}</Label>
+            </FormField>
+            <FormField label={t('organization_id')}>
               <div className="flex gap-2">
-                <div className="flex-1 h-11 flex items-center px-3 rounded-md border bg-muted dark:bg-card text-body tabular-nums text-foreground">
+                <div className="flex h-9 flex-1 items-center rounded-control border border-border bg-muted px-3 text-body tabular-nums text-muted-foreground">
                   {settings?.id}
                 </div>
-                <Button 
-                  variant="outline" 
-                  size="icon" 
-                  className="h-11 w-11"
+                <Button
+                  variant="outline"
+                  size="icon"
                   onClick={() => handleCopyToClipboard(settings?.id || '')}
+                  aria-label={t('organization_id')}
                 >
                   {copied ? <Check className="size-4 text-success-emphasis" /> : <Copy className="size-4" />}
                 </Button>
               </div>
-            </div>
+            </FormField>
           </div>
         </CardContent>
-        <CardFooter className="border-t border-border bg-muted/50 dark:bg-card/50 px-6 py-4 flex justify-end">
-          <Button 
-            onClick={handleSaveOrganization} 
-            disabled={updateSettingsPending}
-            className="bg-primary hover:bg-primary/90"
-          >
-            {updateSettingsPending ? <Loader2 className="size-4 mr-2 animate-spin" /> : <Save className="size-4 mr-2" />}
+        <CardFooter className="justify-end border-t border-border px-6 py-4">
+          <Button onClick={handleSaveOrganization} disabled={updateSettingsPending} className="gap-2">
+            {updateSettingsPending ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
             {t('save_changes')}
           </Button>
         </CardFooter>

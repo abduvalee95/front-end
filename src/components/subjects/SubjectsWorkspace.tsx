@@ -80,7 +80,7 @@ export function SubjectsWorkspace() {
       {isLoading ? (
         <div className="space-y-3">
           {Array.from({ length: 5 }).map((_, i) => (
-            <Skeleton key={i} className="h-16 w-full rounded-xl" />
+            <Skeleton key={i} className="h-16 w-full rounded-card" />
           ))}
         </div>
       ) : filtered.length === 0 ? (
@@ -88,7 +88,7 @@ export function SubjectsWorkspace() {
           <p className="text-muted-foreground text-body">{t('no_subjects')}</p>
         </div>
       ) : (
-        <div className="rounded-xl border border-border overflow-hidden">
+        <div className="overflow-hidden rounded-card border border-border bg-card">
           <table className="w-full text-body">
             <thead className="bg-muted/50">
               <tr>
@@ -110,18 +110,19 @@ export function SubjectsWorkspace() {
                     <td className="px-4 py-3">
                       <div className="flex items-center justify-end gap-2">
                         <Button
-                          size="sm"
+                          size="icon-sm"
                           variant="ghost"
-                          className="size-8 p-0 rounded-lg"
+                          aria-label={t('edit_subject')}
                           onClick={() => setEditSubject(subject)}
                         >
                           <Pencil className="size-4" />
                         </Button>
                         {isAdmin && (
                           <Button
-                            size="sm"
+                            size="icon-sm"
                             variant="ghost"
-                            className="size-8 p-0 rounded-lg text-destructive hover:text-destructive hover:bg-destructive/10"
+                            aria-label={t('delete_subject')}
+                            className="text-danger-emphasis hover:bg-danger-muted hover:text-danger-emphasis"
                             onClick={() => setDeleteSubject(subject)}
                           >
                             <Trash2 className="size-4" />
@@ -157,7 +158,7 @@ export function SubjectsWorkspace() {
             <AlertDialogCancel>{tCommon('cancel')}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDelete}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-danger text-danger-foreground hover:bg-danger/90"
             >
               {tCommon('delete')}
             </AlertDialogAction>

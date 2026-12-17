@@ -9,16 +9,14 @@ import { BookOpen, Loader2, Plus } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
-  DialogHeader,
-  DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { FormField, FormModalHeader } from '@/components/ui/form';
 import { courseService } from '@/services/courses';
 import { queryKeys } from '@/lib/api/query-keys';
 import { useAuthStore } from '@/store/auth.store';
@@ -96,22 +94,13 @@ export function CreateCourseModal({ open: externalOpen, onClose }: CreateCourseM
         />
       )}
       <DialogContent>
-        <DialogHeader>
-          <div className="flex items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary-emphasis">
-              <BookOpen className="size-5" />
-            </div>
-            <div>
-              <DialogTitle>{t('create_new_course')}</DialogTitle>
-              <DialogDescription>
-                {t('add_new_educational_program')}
-              </DialogDescription>
-            </div>
-          </div>
-        </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4 pt-2">
-          <div className="space-y-2">
-            <Label htmlFor="course-title">{t('course_title')} *</Label>
+        <FormModalHeader
+          icon={<BookOpen />}
+          title={t('create_new_course')}
+          description={t('add_new_educational_program')}
+        />
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <FormField label={t('course_title')} htmlFor="course-title" required>
             <Input
               id="course-title"
               placeholder={t('course_title_placeholder')}
@@ -119,10 +108,9 @@ export function CreateCourseModal({ open: externalOpen, onClose }: CreateCourseM
               onChange={(e) => setFormData((p) => ({ ...p, title: e.target.value }))}
               disabled={isLoading}
             />
-          </div>
+          </FormField>
 
-          <div className="space-y-2">
-            <Label htmlFor="course-desc">{tCommon('description')}</Label>
+          <FormField label={tCommon('description')} htmlFor="course-desc">
             <Textarea
               id="course-desc"
               placeholder={t('course_description_placeholder')}
@@ -132,11 +120,10 @@ export function CreateCourseModal({ open: externalOpen, onClose }: CreateCourseM
               className="resize-none"
               rows={3}
             />
-          </div>
+          </FormField>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="course-price">{t('price')} *</Label>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormField label={t('price')} htmlFor="course-price" required>
               <Input
                 id="course-price"
                 type="number"
@@ -146,29 +133,38 @@ export function CreateCourseModal({ open: externalOpen, onClose }: CreateCourseM
                 value={formData.price}
                 onChange={(e) => setFormData((p) => ({ ...p, price: e.target.value }))}
                 disabled={isLoading}
+                className="tabular-nums"
               />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="course-status">{tCommon('status')}</Label>
-              <select
-                id="course-status"
+            </FormField>
+            <FormField label={tCommon('status')} htmlFor="course-status">
+              <Select
                 value={formData.status}
-                onChange={(e) => setFormData((p) => ({ ...p, status: e.target.value as CourseStatus }))}
+                onValueChange={(v) => setFormData((p) => ({ ...p, status: (v ?? 'ACTIVE') as CourseStatus }))}
                 disabled={isLoading}
-                className="flex h-9 w-full rounded-xl border border-input bg-background px-3 text-body text-foreground outline-none transition-colors focus:ring-2 focus:ring-ring"
+                items={{ ACTIVE: tCommon('active'), INACTIVE: tCommon('inactive') }}
               >
-                <option value="ACTIVE">{tCommon('active')}</option>
-                <option value="INACTIVE">{tCommon('inactive')}</option>
-              </select>
-            </div>
+                <SelectTrigger id="course-status">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ACTIVE">{tCommon('active')}</SelectItem>
+                  <SelectItem value="INACTIVE">{tCommon('inactive')}</SelectItem>
+                </SelectContent>
+              </Select>
+            </FormField>
           </div>
 
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={isLoading} className="w-full sm:w-auto rounded-xl">
+            <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={isLoading}>
               {tCommon('cancel')}
             </Button>
-            <Button type="submit" disabled={isLoading} className="w-full sm:w-auto rounded-xl">
-              {isLoading ? <><Loader2 className="mr-2 size-4 animate-spin" />{t('creating')}</> : t('create_course')}
+            <Button type="submit" disabled={isLoading}>
+              {isLoading ? (
+                <>
+                  <Loader2 className="size-4 animate-spin" />
+                  {t('creating')}
+                </>
+              ) : t('create_course')}
             </Button>
           </DialogFooter>
         </form>

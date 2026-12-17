@@ -3,20 +3,19 @@
 import { useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { Loader2, PenLine, Users2 } from 'lucide-react';
+import { CalendarDays, Clock, Loader2, PenLine, Users2 } from 'lucide-react';
 import { useAuthStore } from '@/store/auth.store';
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
-  DialogHeader,
-  DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Separator } from '@/components/ui/separator';
+import { FormField, FormModalHeader, FormSection } from '@/components/ui/form';
 import { useTranslations } from '@/i18n/index';
 import { groupService } from '@/services/groups';
 import { GROUPS_KEYS } from '@/hooks/useGroups';
@@ -101,87 +100,113 @@ export function EditGroupModal({ group }: EditGroupModalProps) {
           </Button>
         }
       />
-      <DialogContent>
-        <DialogHeader>
-          <div className="flex items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <Users2 className="size-5" />
-            </div>
-            <div>
-              <DialogTitle>{t('edit_group')}</DialogTitle>
-              <DialogDescription>
-                {t('edit_group_desc')}
-              </DialogDescription>
-            </div>
-          </div>
-        </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4 pt-2">
-          <div className="space-y-2">
-            <Label htmlFor={`edit-gname-${group.id}`}>{t('group_name')} *</Label>
-            <Input
-              id={`edit-gname-${group.id}`}
-              value={formData.name}
-              onChange={(e) => setFormData((p) => ({ ...p, name: e.target.value }))}
-              disabled={isLoading}
-            />
-          </div>
+      <DialogContent className="sm:max-w-xl">
+        <FormModalHeader
+          icon={<Users2 />}
+          title={t('edit_group')}
+          description={t('edit_group_desc')}
+        />
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <FormSection>
+            <FormField label={t('group_name')} htmlFor={`edit-gname-${group.id}`} required>
+              <Input
+                id={`edit-gname-${group.id}`}
+                value={formData.name}
+                onChange={(e) => setFormData((p) => ({ ...p, name: e.target.value }))}
+                disabled={isLoading}
+              />
+            </FormField>
 
-          <div className="space-y-2">
-            <Label>{t('course')} *</Label>
-            <select
-              value={formData.course_id}
-              onChange={(e) => setFormData((p) => ({ ...p, course_id: e.target.value }))}
-              disabled={isLoading}
-              className="flex h-9 w-full rounded-xl border border-input bg-background px-3 text-body text-foreground outline-none transition-colors focus:ring-2 focus:ring-ring"
-            >
-              <option value="">{t('select_course')}</option>
-              {courses.map((c) => (
-                <option key={c.id} value={c.id}>{c.title}</option>
-              ))}
-            </select>
-          </div>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField label={t('course')} htmlFor={`edit-gcourse-${group.id}`} required>
+                <Select
+                  value={formData.course_id || null}
+                  onValueChange={(v) => setFormData((p) => ({ ...p, course_id: v ?? '' }))}
+                  disabled={isLoading}
+                  items={Object.fromEntries(courses.map((c) => [c.id, c.title]))}
+                >
+                  <SelectTrigger id={`edit-gcourse-${group.id}`}>
+                    <SelectValue placeholder={t('select_course')} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {courses.map((c) => (
+                      <SelectItem key={c.id} value={c.id}>{c.title}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </FormField>
 
-          <div className="space-y-2">
-            <Label>{t('teacher')} *</Label>
-            <select
-              value={formData.teacher_id}
-              onChange={(e) => setFormData((p) => ({ ...p, teacher_id: e.target.value }))}
-              disabled={isLoading}
-              className="flex h-9 w-full rounded-xl border border-input bg-background px-3 text-body text-foreground outline-none transition-colors focus:ring-2 focus:ring-ring"
-            >
-              <option value="">{t('select_teacher')}</option>
-              {teachers.map((t) => (
-                <option key={t.id} value={t.id}>{t.full_name ?? 'Teacher'}</option>
-              ))}
-            </select>
-          </div>
+              <FormField label={t('teacher')} htmlFor={`edit-gteacher-${group.id}`} required>
+                <Select
+                  value={formData.teacher_id || null}
+                  onValueChange={(v) => setFormData((p) => ({ ...p, teacher_id: v ?? '' }))}
+                  disabled={isLoading}
+                  items={Object.fromEntries(teachers.map((teacher) => [teacher.id, teacher.full_name ?? t('unassigned')]))}
+                >
+                  <SelectTrigger id={`edit-gteacher-${group.id}`}>
+                    <SelectValue placeholder={t('select_teacher')} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {teachers.map((teacher) => (
+                      <SelectItem key={teacher.id} value={teacher.id}>{teacher.full_name ?? t('unassigned')}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </FormField>
+            </div>
+          </FormSection>
 
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-2">
-              <Label>{t('start_date')} *</Label>
-              <Input type="date" value={formData.start_date} onChange={(e) => setFormData((p) => ({ ...p, start_date: e.target.value }))} disabled={isLoading} />
+          <Separator />
+          <FormSection title={t('schedule')} icon={<CalendarDays />}>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField label={t('start_date')} required>
+                <Input
+                  type="date"
+                  value={formData.start_date}
+                  onChange={(e) => setFormData((p) => ({ ...p, start_date: e.target.value }))}
+                  disabled={isLoading}
+                />
+              </FormField>
+              <FormField label={t('end_date')} required>
+                <Input
+                  type="date"
+                  value={formData.end_date}
+                  onChange={(e) => setFormData((p) => ({ ...p, end_date: e.target.value }))}
+                  disabled={isLoading}
+                />
+              </FormField>
             </div>
-            <div className="space-y-2">
-              <Label>{t('end_date')} *</Label>
-              <Input type="date" value={formData.end_date} onChange={(e) => setFormData((p) => ({ ...p, end_date: e.target.value }))} disabled={isLoading} />
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField label={t('start_time')} required icon={<Clock />}>
+                <Input
+                  type="time"
+                  value={formData.start_time}
+                  onChange={(e) => setFormData((p) => ({ ...p, start_time: e.target.value }))}
+                  disabled={isLoading}
+                />
+              </FormField>
+              <FormField label={t('end_time')} required icon={<Clock />}>
+                <Input
+                  type="time"
+                  value={formData.end_time}
+                  onChange={(e) => setFormData((p) => ({ ...p, end_time: e.target.value }))}
+                  disabled={isLoading}
+                />
+              </FormField>
             </div>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-2">
-              <Label>{t('start_time')} *</Label>
-              <Input type="time" value={formData.start_time} onChange={(e) => setFormData((p) => ({ ...p, start_time: e.target.value }))} disabled={isLoading} />
-            </div>
-            <div className="space-y-2">
-              <Label>{t('end_time')} *</Label>
-              <Input type="time" value={formData.end_time} onChange={(e) => setFormData((p) => ({ ...p, end_time: e.target.value }))} disabled={isLoading} />
-            </div>
-          </div>
+          </FormSection>
 
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={isLoading} className="w-full sm:w-auto rounded-xl">{tCommon('cancel')}</Button>
-            <Button type="submit" disabled={isLoading} className="w-full sm:w-auto rounded-xl">
-              {isLoading ? <><Loader2 className="mr-2 size-4 animate-spin" />{t('saving')}</> : t('save_changes')}
+            <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={isLoading}>
+              {tCommon('cancel')}
+            </Button>
+            <Button type="submit" disabled={isLoading}>
+              {isLoading ? (
+                <>
+                  <Loader2 className="size-4 animate-spin" />
+                  {t('saving')}
+                </>
+              ) : t('save_changes')}
             </Button>
           </DialogFooter>
         </form>

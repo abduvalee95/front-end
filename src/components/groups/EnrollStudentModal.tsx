@@ -8,16 +8,13 @@ import { useAuthStore } from '@/store/auth.store';
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
-  DialogHeader,
-  DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
+import { FormField, FormModalHeader } from '@/components/ui/form';
 import { useTranslations } from '@/i18n/index';
 import { enrollmentService } from '@/services/enrollments';
 import { useStudents } from '@/hooks/useStudents';
@@ -174,29 +171,22 @@ export function EnrollStudentModal({ groupId, groupName }: EnrollStudentModalPro
         }
       />
       <DialogContent className="sm:max-w-[560px]">
-        <DialogHeader>
-          <div className="flex items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-success/10 text-success-emphasis">
-              <UserPlus className="size-5" />
-            </div>
-            <div>
-              <DialogTitle>{t('enroll_button')} — {groupName}</DialogTitle>
-              <DialogDescription>
-                {t('available_students')}
-              </DialogDescription>
-            </div>
-          </div>
-        </DialogHeader>
+        <FormModalHeader
+          icon={<UserPlus />}
+          title={`${t('enroll_button')} — ${groupName}`}
+          description={t('available_students')}
+          tone="success"
+        />
 
         {/* Add students section */}
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           <div className="flex items-center justify-between">
-            <Label className="text-caption">
+            <p className="text-h4 text-foreground">
               {t('available_students')}
               {availableStudents.length > 0 && (
                 <span className="ml-1.5 text-muted-foreground">({availableStudents.length})</span>
               )}
-            </Label>
+            </p>
             {availableStudents.length > 0 && (
               <Button type="button" variant="ghost" size="sm" onClick={toggleAll}>
                 {allSelected ? <CheckSquare className="size-3.5 text-success-emphasis" /> : <Square className="size-3.5" />}
@@ -207,12 +197,12 @@ export function EnrollStudentModal({ groupId, groupName }: EnrollStudentModalPro
 
           {/* Search */}
           <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 size-3.5 text-muted-foreground pointer-events-none" />
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
             <Input
               placeholder={t('search_placeholder')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="pl-9 h-9 rounded-xl"
+              className="pl-9"
             />
           </div>
 
@@ -222,7 +212,7 @@ export function EnrollStudentModal({ groupId, groupName }: EnrollStudentModalPro
               <Loader2 className="size-5 animate-spin text-muted-foreground" />
             </div>
           ) : availableStudents.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-border/60 px-4 py-5 text-center">
+            <div className="rounded-card border border-dashed border-border bg-muted/30 px-4 py-5 text-center">
               <p className="text-body text-muted-foreground">
                 {search ? t('no_match') : t('all_enrolled')}
               </p>
@@ -236,7 +226,8 @@ export function EnrollStudentModal({ groupId, groupName }: EnrollStudentModalPro
                     key={s.id}
                     type="button"
                     onClick={() => toggleStudent(s.id)}
-                    className={`w-full flex items-center gap-3 rounded-xl border px-3 py-2 text-left transition-colors ${ checked ? 'border-success/40 bg-success/8 text-foreground' : 'border-border/50 bg-transparent hover:bg-muted/30' }`}
+                    aria-pressed={checked}
+                    className={`flex w-full items-center gap-3 rounded-control border px-3 py-2 text-left transition-colors ${ checked ? 'border-success/40 bg-success-muted text-foreground' : 'border-border bg-card hover:bg-muted/40' }`}
                   >
                     {checked
                       ? <CheckSquare className="size-4 shrink-0 text-success-emphasis" />
@@ -257,13 +248,13 @@ export function EnrollStudentModal({ groupId, groupName }: EnrollStudentModalPro
             <Button
               onClick={handleEnroll}
               disabled={isEnrolling}
-              className="w-full rounded-xl h-9 bg-success hover:bg-success/90 text-success-foreground"
+              className="w-full"
             >
               {isEnrolling ? (
-                <><Loader2 className="mr-2 size-4 animate-spin" />{t('enrolling')}</>
+                <><Loader2 className="size-4 animate-spin" />{t('enrolling')}</>
               ) : (
                 <>
-                  <UserPlus className="mr-2 size-4" />
+                  <UserPlus className="size-4" />
                   {t('enroll_button')} {selectedIds.size} {selectedIds.size > 1 ? 'Students' : 'Student'}
                 </>
               )}
@@ -272,17 +263,17 @@ export function EnrollStudentModal({ groupId, groupName }: EnrollStudentModalPro
         </div>
 
         {/* Current enrollments */}
-        <div className="space-y-2">
-          <Label className="text-caption">
+        <div className="space-y-2.5">
+          <p className="text-h4 text-foreground">
             {t('enrolled_students')}
             <span className="ml-1.5 text-muted-foreground">({enrollments.length})</span>
-          </Label>
+          </p>
           {enrollmentsQuery.isLoading ? (
             <div className="flex items-center justify-center py-6">
               <Loader2 className="size-5 animate-spin text-muted-foreground" />
             </div>
           ) : enrollments.length === 0 ? (
-            <div className="rounded-xl border border-dashed border-border/60 px-4 py-5 text-center">
+            <div className="rounded-card border border-dashed border-border bg-muted/30 px-4 py-5 text-center">
               <p className="text-body text-muted-foreground">{t('no_enrolled')}</p>
             </div>
           ) : (
@@ -295,7 +286,7 @@ export function EnrollStudentModal({ groupId, groupName }: EnrollStudentModalPro
                 return (
                   <div
                     key={enrollment.id}
-                    className="rounded-xl border border-border/50 bg-muted/20 transition-colors hover:bg-muted/40"
+                    className="rounded-card border border-border bg-card transition-colors hover:bg-muted/30"
                   >
                     <div className="flex items-center justify-between px-3 py-2.5">
                       <div className="min-w-0">
@@ -306,7 +297,7 @@ export function EnrollStudentModal({ groupId, groupName }: EnrollStudentModalPro
                           {enrollment.student?.phone ?? '—'}
                         </p>
                         {(fee > 0 || discount > 0) && !isEditing && (
-                          <p className="mt-1 text-caption font-semibold tabular-nums text-muted-foreground/80">
+                          <p className="mt-1 text-caption font-semibold tabular-nums text-muted-foreground">
                             {fee > 0 ? `${new Intl.NumberFormat('ru-RU').format(net)} сом` : '—'}
                             {discount > 0 && (
                               <span className="ml-1 text-warning-emphasis">
@@ -316,14 +307,14 @@ export function EnrollStudentModal({ groupId, groupName }: EnrollStudentModalPro
                           </p>
                         )}
                       </div>
-                      <div className="flex items-center gap-2">
-                        <Badge variant="outline" className="rounded-full text-caption px-2 py-0.5">
+                      <div className="flex items-center gap-1.5">
+                        <Badge variant="outline">
                           {enrollment.student?.status ?? 'N/A'}
                         </Badge>
                         <Button
                           variant="ghost"
-                          size="icon"
-                          className="size-7 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted"
+                          size="icon-sm"
+                          aria-label={t('edit_fee_discount')}
                           onClick={() => (isEditing ? cancelEdit() : startEdit(enrollment))}
                           title={t('edit_fee_discount')}
                         >
@@ -331,8 +322,9 @@ export function EnrollStudentModal({ groupId, groupName }: EnrollStudentModalPro
                         </Button>
                         <Button
                           variant="ghost"
-                          size="icon"
-                          className="size-7 rounded-lg text-destructive/70 hover:text-destructive hover:bg-destructive/10"
+                          size="icon-sm"
+                          aria-label={t('remove_from_group')}
+                          className="text-danger-emphasis hover:bg-danger-muted hover:text-danger-emphasis"
                           disabled={isRemoving === enrollment.id}
                           onClick={() => handleRemove(enrollment.id)}
                           title={t('remove_from_group')}
@@ -342,43 +334,38 @@ export function EnrollStudentModal({ groupId, groupName }: EnrollStudentModalPro
                       </div>
                     </div>
                     {isEditing && (
-                      <div className="border-t border-border/40 px-3 py-2.5 bg-background/50">
-                        <div className="flex flex-wrap items-end gap-2">
-                          <div className="flex-1 min-w-[110px]">
-                            <Label className="text-caption font-bold uppercase tracking-wider text-muted-foreground">
-                              {t('monthly_fee')}
-                            </Label>
+                      <div className="border-t border-border bg-muted/30 px-3 py-3">
+                        <div className="flex flex-wrap items-end gap-2.5">
+                          <FormField label={t('monthly_fee')} htmlFor={`edit-fee-${enrollment.id}`} className="min-w-[110px] flex-1">
                             <Input
+                              id={`edit-fee-${enrollment.id}`}
                               type="number"
                               min={0}
                               step={100}
                               value={editFee}
                               onChange={(e) => setEditFee(e.target.value)}
-                              className="mt-1 h-8 text-body rounded-lg"
+                              className="tabular-nums"
                               placeholder="3000"
                             />
-                          </div>
-                          <div className="flex-1 min-w-[110px]">
-                            <Label className="text-caption font-bold uppercase tracking-wider text-warning-emphasis">
-                              {t('discount')}
-                            </Label>
+                          </FormField>
+                          <FormField label={t('discount')} htmlFor={`edit-discount-${enrollment.id}`} className="min-w-[110px] flex-1">
                             <Input
+                              id={`edit-discount-${enrollment.id}`}
                               type="number"
                               min={0}
                               step={100}
                               value={editDiscount}
                               onChange={(e) => setEditDiscount(e.target.value)}
-                              className="mt-1 h-8 text-body rounded-lg"
+                              className="tabular-nums"
                               placeholder="0"
                             />
-                          </div>
+                          </FormField>
                           <Button
                             size="sm"
-                            className="h-8 rounded-lg bg-success hover:bg-success/90 text-success-foreground"
                             disabled={isSavingFee}
                             onClick={() => saveEdit(enrollment.id)}
                           >
-                            {isSavingFee ? <Loader2 className="size-3.5 animate-spin" /> : <><Check className="mr-1 size-3.5" />{tCommon('save')}</>}
+                            {isSavingFee ? <Loader2 className="size-3.5 animate-spin" /> : <><Check className="size-3.5" />{tCommon('save')}</>}
                           </Button>
                         </div>
                       </div>
@@ -391,7 +378,7 @@ export function EnrollStudentModal({ groupId, groupName }: EnrollStudentModalPro
         </div>
 
         <DialogFooter>
-          <Button variant="outline" onClick={() => setOpen(false)} className="w-full sm:w-auto rounded-xl">
+          <Button variant="outline" onClick={() => setOpen(false)}>
             {t('close')}
           </Button>
         </DialogFooter>

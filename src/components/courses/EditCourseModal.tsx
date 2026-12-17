@@ -9,16 +9,14 @@ import { BookOpen, Loader2, PenLine } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
-  DialogHeader,
-  DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { FormField, FormModalHeader } from '@/components/ui/form';
 import { courseService } from '@/services/courses';
 import { queryKeys } from '@/lib/api/query-keys';
 import { useAuthStore } from '@/store/auth.store';
@@ -30,6 +28,7 @@ interface EditCourseModalProps {
 
 export function EditCourseModal({ course }: EditCourseModalProps) {
   const t = useTranslations('courses');
+  const tCommon = useTranslations('common');
   const [open, setOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const queryClient = useQueryClient();
@@ -83,32 +82,22 @@ export function EditCourseModal({ course }: EditCourseModalProps) {
         }
       />
       <DialogContent>
-        <DialogHeader>
-          <div className="flex items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary-emphasis">
-              <BookOpen className="size-5" />
-            </div>
-            <div>
-              <DialogTitle>Edit Course</DialogTitle>
-              <DialogDescription>
-                Update course details and availability status.
-              </DialogDescription>
-            </div>
-          </div>
-        </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4 pt-2">
-          <div className="space-y-2">
-            <Label htmlFor={`edit-ctitle-${course.id}`}>Course Title *</Label>
+        <FormModalHeader
+          icon={<BookOpen />}
+          title="Edit Course"
+          description="Update course details and availability status."
+        />
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <FormField label="Course Title" htmlFor={`edit-ctitle-${course.id}`} required>
             <Input
               id={`edit-ctitle-${course.id}`}
               value={formData.title}
               onChange={(e) => setFormData((p) => ({ ...p, title: e.target.value }))}
               disabled={isLoading}
             />
-          </div>
+          </FormField>
 
-          <div className="space-y-2">
-            <Label htmlFor={`edit-cdesc-${course.id}`}>Description</Label>
+          <FormField label="Description" htmlFor={`edit-cdesc-${course.id}`}>
             <Textarea
               id={`edit-cdesc-${course.id}`}
               value={formData.description}
@@ -117,11 +106,10 @@ export function EditCourseModal({ course }: EditCourseModalProps) {
               className="resize-none"
               rows={3}
             />
-          </div>
+          </FormField>
 
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor={`edit-cprice-${course.id}`}>Price *</Label>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <FormField label="Price" htmlFor={`edit-cprice-${course.id}`} required>
               <Input
                 id={`edit-cprice-${course.id}`}
                 type="number"
@@ -130,29 +118,38 @@ export function EditCourseModal({ course }: EditCourseModalProps) {
                 value={formData.price}
                 onChange={(e) => setFormData((p) => ({ ...p, price: e.target.value }))}
                 disabled={isLoading}
+                className="tabular-nums"
               />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor={`edit-cstatus-${course.id}`}>Status</Label>
-              <select
-                id={`edit-cstatus-${course.id}`}
+            </FormField>
+            <FormField label={tCommon('status')} htmlFor={`edit-cstatus-${course.id}`}>
+              <Select
                 value={formData.status}
-                onChange={(e) => setFormData((p) => ({ ...p, status: e.target.value as CourseStatus }))}
+                onValueChange={(v) => setFormData((p) => ({ ...p, status: (v ?? 'ACTIVE') as CourseStatus }))}
                 disabled={isLoading}
-                className="flex h-9 w-full rounded-xl border border-input bg-background px-3 text-body text-foreground outline-none transition-colors focus:ring-2 focus:ring-ring"
+                items={{ ACTIVE: tCommon('active'), INACTIVE: tCommon('inactive') }}
               >
-                <option value="ACTIVE">Active</option>
-                <option value="INACTIVE">Inactive</option>
-              </select>
-            </div>
+                <SelectTrigger id={`edit-cstatus-${course.id}`}>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ACTIVE">{tCommon('active')}</SelectItem>
+                  <SelectItem value="INACTIVE">{tCommon('inactive')}</SelectItem>
+                </SelectContent>
+              </Select>
+            </FormField>
           </div>
 
           <DialogFooter>
-            <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={isLoading} className="w-full sm:w-auto rounded-xl">
-              Cancel
+            <Button type="button" variant="outline" onClick={() => setOpen(false)} disabled={isLoading}>
+              {tCommon('cancel')}
             </Button>
-            <Button type="submit" disabled={isLoading} className="w-full sm:w-auto rounded-xl">
-              {isLoading ? <><Loader2 className="mr-2 size-4 animate-spin" />Saving...</> : 'Save Changes'}
+            <Button type="submit" disabled={isLoading}>
+              {isLoading ? (
+                <>
+                  <Loader2 className="size-4 animate-spin" />
+                  {tCommon('loading')}
+                </>
+              ) : tCommon('save')}
             </Button>
           </DialogFooter>
         </form>

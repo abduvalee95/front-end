@@ -36,6 +36,7 @@ import {
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -127,20 +128,31 @@ export function UsersTable() {
           )}
         </div>
 
-        <select
-          value={roleFilter}
-          onChange={(e) => {
-            setRoleFilter(e.target.value as UserRole | '');
+        <Select
+          value={roleFilter || '_all_'}
+          onValueChange={(value) => {
+            setRoleFilter(!value || value === '_all_' ? '' : (value as UserRole));
             setPage(1);
           }}
-          className="h-9 rounded-lg border border-input bg-background px-3 text-body text-foreground focus:ring-2 focus:ring-ring transition-colors outline-none"
+          items={{
+            _all_: t('users.all_roles'),
+            ADMIN: 'Admin',
+            MANAGER: 'Manager',
+            TEACHER: 'Teacher',
+            STUDENT: 'Student',
+          }}
         >
-          <option value="">{t('users.all_roles')}</option>
-          <option value="ADMIN">Admin</option>
-          <option value="MANAGER">Manager</option>
-          <option value="TEACHER">Teacher</option>
-          <option value="STUDENT">Student</option>
-        </select>
+          <SelectTrigger className="w-full sm:w-[180px]" aria-label={t('users.all_roles')}>
+            <SelectValue placeholder={t('users.all_roles')} />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="_all_">{t('users.all_roles')}</SelectItem>
+            <SelectItem value="ADMIN">Admin</SelectItem>
+            <SelectItem value="MANAGER">Manager</SelectItem>
+            <SelectItem value="TEACHER">Teacher</SelectItem>
+            <SelectItem value="STUDENT">Student</SelectItem>
+          </SelectContent>
+        </Select>
 
         <Button
           variant="ghost"

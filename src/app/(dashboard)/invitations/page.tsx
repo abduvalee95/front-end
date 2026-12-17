@@ -110,6 +110,10 @@ export default function InvitationsPage() {
                 <Label htmlFor="invitation-role">{tCommon('role')}</Label>
                 <Select value={role} disabled={pending} onValueChange={value => {
                   if (value === 'TEACHER' || value === 'MANAGER' || value === 'STUDENT') setRole(value);
+                }} items={{
+                  TEACHER: tUsers('role_teacher'),
+                  MANAGER: tUsers('role_manager'),
+                  STUDENT: tUsers('role_student'),
                 }}>
                   <SelectTrigger id="invitation-role" className="w-full"><SelectValue /></SelectTrigger>
                   <SelectContent>

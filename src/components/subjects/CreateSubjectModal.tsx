@@ -7,15 +7,12 @@ import { BookOpen, Loader2, Plus } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
-  DialogHeader,
-  DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { FormField, FormModalHeader } from '@/components/ui/form';
 import { useCreateSubject } from '@/hooks/useSubjects';
 
 interface CreateSubjectModalProps {
@@ -61,7 +58,7 @@ export function CreateSubjectModal({ open: externalOpen, onClose }: CreateSubjec
       {!isControlled && (
         <DialogTrigger
           render={
-            <Button className="gap-2 bg-primary hover:bg-primary-emphasis text-primary-foreground shadow-lg shadow-primary/20 rounded-xl h-10 px-5">
+            <Button>
               <Plus className="size-4" />
               {t('add_subject')}
             </Button>
@@ -69,20 +66,13 @@ export function CreateSubjectModal({ open: externalOpen, onClose }: CreateSubjec
         />
       )}
       <DialogContent>
-        <DialogHeader>
-          <div className="flex items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary-emphasis">
-              <BookOpen className="size-5" />
-            </div>
-            <div>
-              <DialogTitle>{t('add_subject')}</DialogTitle>
-              <DialogDescription>{t('subtitle')}</DialogDescription>
-            </div>
-          </div>
-        </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4 pt-2">
-          <div className="space-y-2">
-            <Label htmlFor="subject-name">{t('subject_name')} *</Label>
+        <FormModalHeader
+          icon={<BookOpen />}
+          title={t('add_subject')}
+          description={t('subtitle')}
+        />
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <FormField label={t('subject_name')} htmlFor="subject-name" required>
             <Input
               id="subject-name"
               placeholder={t('subject_name_placeholder')}
@@ -90,24 +80,22 @@ export function CreateSubjectModal({ open: externalOpen, onClose }: CreateSubjec
               onChange={(e) => setName(e.target.value)}
               disabled={createSubject.isPending}
             />
-          </div>
+          </FormField>
           <DialogFooter>
             <Button
               type="button"
               variant="outline"
               onClick={() => setOpen(false)}
               disabled={createSubject.isPending}
-              className="w-full sm:w-auto rounded-xl"
             >
               {tCommon('cancel')}
             </Button>
-            <Button
-              type="submit"
-              disabled={createSubject.isPending}
-              className="w-full sm:w-auto rounded-xl"
-            >
+            <Button type="submit" disabled={createSubject.isPending}>
               {createSubject.isPending ? (
-                <><Loader2 className="mr-2 size-4 animate-spin" />{t('creating')}</>
+                <>
+                  <Loader2 className="size-4 animate-spin" />
+                  {t('creating')}
+                </>
               ) : t('create_subject')}
             </Button>
           </DialogFooter>

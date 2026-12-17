@@ -3,20 +3,18 @@
 import { useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { Loader2, PenLine, UsersRound } from 'lucide-react';
+import { Loader2, PenLine, UserCircle2, UsersRound } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
-  DialogHeader,
-  DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Separator } from '@/components/ui/separator';
+import { FormField, FormModalHeader, FormSection } from '@/components/ui/form';
 import { studentService } from '@/services/students';
 import { queryKeys } from '@/lib/api/query-keys';
 import { useAuthStore } from '@/store/auth.store';
@@ -106,77 +104,85 @@ export function EditStudentModal({ student, trigger }: EditStudentModalProps) {
           )
         }
       />
-      <DialogContent>
-        <DialogHeader>
-          <div className="flex items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <UsersRound className="size-5" />
+      <DialogContent className="sm:max-w-xl">
+        <FormModalHeader
+          icon={<UsersRound />}
+          title={t('edit_student')}
+          description={t('edit_student_desc')}
+        />
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <FormSection title={t('personal_info')} icon={<UserCircle2 />}>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField label={t('full_name')} htmlFor={`edit-name-${student.id}`} required>
+                <Input
+                  id={`edit-name-${student.id}`}
+                  placeholder={t('name_placeholder')}
+                  value={formData.name}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
+                  disabled={isLoading}
+                />
+              </FormField>
+              <FormField label={t('phone')} htmlFor={`edit-phone-${student.id}`} required>
+                <Input
+                  id={`edit-phone-${student.id}`}
+                  type="tel"
+                  placeholder={t('phone_placeholder')}
+                  value={formData.phone}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, phone: e.target.value }))}
+                  disabled={isLoading}
+                />
+              </FormField>
+              <FormField label={t('address')} htmlFor={`edit-address-${student.id}`} className="sm:col-span-2">
+                <Input
+                  id={`edit-address-${student.id}`}
+                  placeholder={t('address_placeholder')}
+                  value={formData.address}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, address: e.target.value }))}
+                  disabled={isLoading}
+                />
+              </FormField>
             </div>
-            <div>
-              <DialogTitle>{t('edit_student')}</DialogTitle>
-              <DialogDescription>{t('edit_student_desc')}</DialogDescription>
+          </FormSection>
+
+          <Separator />
+
+          <FormSection title={t('parent_guardian')} icon={<UsersRound />}>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField label={t('parent_info_label')} htmlFor={`edit-parent-${student.id}`}>
+                <Input
+                  id={`edit-parent-${student.id}`}
+                  placeholder={t('parent_name_placeholder')}
+                  value={formData.parent}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, parent: e.target.value }))}
+                  disabled={isLoading}
+                />
+              </FormField>
+              <FormField label={t('parent_phone')} htmlFor={`edit-parent-phone-${student.id}`}>
+                <Input
+                  id={`edit-parent-phone-${student.id}`}
+                  type="tel"
+                  placeholder={t('phone_placeholder')}
+                  value={formData.parent_phone}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, parent_phone: e.target.value }))}
+                  disabled={isLoading}
+                />
+              </FormField>
             </div>
-          </div>
-        </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4 pt-2">
-          <div className="space-y-2">
-            <Label htmlFor={`edit-name-${student.id}`}>{t('full_name')} *</Label>
-            <Input
-              id={`edit-name-${student.id}`}
-              placeholder="E.g. Ali Valiyev"
-              value={formData.name}
-              onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
-              disabled={isLoading}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor={`edit-phone-${student.id}`}>{t('phone')} *</Label>
-            <Input
-              id={`edit-phone-${student.id}`}
-              placeholder="+996 90 000 00 00"
-              value={formData.phone}
-              onChange={(e) => setFormData((prev) => ({ ...prev, phone: e.target.value }))}
-              disabled={isLoading}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor={`edit-address-${student.id}`}>{t('address')}</Label>
-            <Input
-              id={`edit-address-${student.id}`}
-              placeholder="E.g. Bishkek, Chuy st. 12"
-              value={formData.address}
-              onChange={(e) => setFormData((prev) => ({ ...prev, address: e.target.value }))}
-              disabled={isLoading}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor={`edit-parent-${student.id}`}>{t('parent_info_label')}</Label>
-            <Input
-              id={`edit-parent-${student.id}`}
-              placeholder={t('parent_name_placeholder')}
-              value={formData.parent}
-              onChange={(e) => setFormData((prev) => ({ ...prev, parent: e.target.value }))}
-              disabled={isLoading}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor={`edit-parent-phone-${student.id}`}>{t('parent_phone')}</Label>
-            <Input
-              id={`edit-parent-phone-${student.id}`}
-              placeholder="+996 90 000 00 00"
-              value={formData.parent_phone}
-              onChange={(e) => setFormData((prev) => ({ ...prev, parent_phone: e.target.value }))}
-              disabled={isLoading}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label>{tCommon('status')}</Label>
+          </FormSection>
+
+          <Separator />
+
+          <FormField label={tCommon('status')} htmlFor={`edit-status-${student.id}`}>
             <Select
               value={formData.status}
               onValueChange={(val: StudentStatus | null) => val && setFormData((prev) => ({ ...prev, status: val }))}
               disabled={isLoading}
+              items={{
+                ACTIVE: t('status_active'),
+                INACTIVE: t('status_inactive'),
+              }}
             >
-              <SelectTrigger>
+              <SelectTrigger id={`edit-status-${student.id}`}>
                 <SelectValue placeholder={t('select_status')} />
               </SelectTrigger>
               <SelectContent>
@@ -184,21 +190,21 @@ export function EditStudentModal({ student, trigger }: EditStudentModalProps) {
                 <SelectItem value="INACTIVE">{t('status_inactive')}</SelectItem>
               </SelectContent>
             </Select>
-          </div>
+          </FormField>
+
           <DialogFooter>
             <Button
               type="button"
               variant="outline"
               onClick={() => setOpen(false)}
               disabled={isLoading}
-              className="w-full sm:w-auto rounded-xl"
             >
               {tCommon('cancel')}
             </Button>
-            <Button type="submit" disabled={isLoading} className="w-full sm:w-auto rounded-xl">
+            <Button type="submit" disabled={isLoading}>
               {isLoading ? (
                 <>
-                  <Loader2 className="mr-2 size-4 animate-spin" />
+                  <Loader2 className="size-4 animate-spin" />
                   {t('saving')}
                 </>
               ) : (

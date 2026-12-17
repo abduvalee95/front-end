@@ -141,6 +141,9 @@ export function StudentsFilters({
         <Select
           value={String(pageSize)}
           onValueChange={(v) => onPageSizeChange(Number(v) as PageSizeOption)}
+          items={Object.fromEntries(
+            PAGE_SIZE_OPTIONS.map((size) => [String(size), `${size} ${tCommon('per_page')}`])
+          )}
         >
           <SelectTrigger
             className="h-9 w-auto min-w-[110px] cursor-pointer gap-1.5 text-caption"
@@ -163,6 +166,12 @@ export function StudentsFilters({
           <Select
             value={selectedTeacherId || '_all_'}
             onValueChange={(v) => onTeacherChange(v === '_all_' ? '' : (v ?? ''))}
+            items={{
+              _all_: t('all_teachers'),
+              ...Object.fromEntries(
+                teacherOptions.map((teacher) => [teacher.id, teacher.full_name ?? t('unnamed')])
+              ),
+            }}
           >
             <SelectTrigger className="h-9 w-auto min-w-[160px] text-caption">
               <span className="flex items-center gap-2 mr-1">

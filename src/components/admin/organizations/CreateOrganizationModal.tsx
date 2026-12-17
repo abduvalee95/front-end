@@ -1,19 +1,23 @@
 'use client';
 
-import { useForm } from 'react-hook-form';
+import { Controller, useForm } from 'react-hook-form';
 import { Loader2, Building2, UserCircle2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
-  DialogHeader,
-  DialogTitle,
 } from '@/components/ui/dialog';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { FormField, FormModalHeader, FormSection } from '@/components/ui/form';
 import { useCreateOrganization } from '@/hooks/useOrganizations';
 import type { CreateOrganizationPayload, UserRole } from '@/types/platform';
 import { useTranslations } from '@/i18n/index';
@@ -40,6 +44,7 @@ export function CreateOrganizationModal({ open, onClose }: CreateOrganizationMod
   const tAuth = useTranslations('auth');
   const {
     register,
+    control,
     handleSubmit,
     reset,
     formState: { errors },
@@ -69,91 +74,107 @@ export function CreateOrganizationModal({ open, onClose }: CreateOrganizationMod
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-[540px]">
-        <DialogHeader>
-          <div className="flex items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <Building2 className="size-5" />
-            </div>
-            <div>
-              <DialogTitle>{t('create_organization')}</DialogTitle>
-              <DialogDescription>
-                {t('create_organization_desc')}
-              </DialogDescription>
-            </div>
-          </div>
-        </DialogHeader>
+        <FormModalHeader
+          icon={<Building2 />}
+          title={t('create_organization')}
+          description={t('create_organization_desc')}
+        />
 
-        <form id="create-org-form" onSubmit={handleSubmit(onSubmit)} className="space-y-4 py-2">
-          {/* Org section */}
-          <div className="space-y-3">
-            <p className="text-caption text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
-              <Building2 className="size-3" /> {tSettings('organization')}
-            </p>
-            <Field label={tSettings('organization_name')} error={errors.Org_name?.message}>
-              <Input {...register('Org_name', { required: t('required') })} placeholder="e.g. Tech Academy" />
-            </Field>
-            <Field label={tSettings('business_email')} error={errors.Org_email?.message}>
-              <Input type="email" {...register('Org_email', { required: t('required') })} placeholder="info@company.com" />
-            </Field>
-            <Field label={t('phone')} error={errors.phone?.message}>
-              <Input {...register('phone', { required: t('required') })} placeholder="+996901234567" />
-            </Field>
-          </div>
+        <form id="create-org-form" onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+          <FormSection title={tSettings('organization')} icon={<Building2 />}>
+            <FormField label={tSettings('organization_name')} htmlFor="org-name" required error={errors.Org_name?.message}>
+              <Input
+                id="org-name"
+                {...register('Org_name', { required: t('required') })}
+                placeholder="e.g. Tech Academy"
+                aria-invalid={!!errors.Org_name || undefined}
+              />
+            </FormField>
+            <FormField label={tSettings('business_email')} htmlFor="org-email" required error={errors.Org_email?.message}>
+              <Input
+                id="org-email"
+                type="email"
+                {...register('Org_email', { required: t('required') })}
+                placeholder="info@company.com"
+                aria-invalid={!!errors.Org_email || undefined}
+              />
+            </FormField>
+            <FormField label={t('phone')} htmlFor="org-phone" error={errors.phone?.message}>
+              <Input
+                id="org-phone"
+                type="tel"
+                {...register('phone', { required: t('required') })}
+                placeholder="+996901234567"
+                aria-invalid={!!errors.phone || undefined}
+              />
+            </FormField>
+          </FormSection>
 
           <Separator />
 
-          {/* Admin section */}
-          <div className="space-y-3">
-            <p className="text-caption text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
-              <UserCircle2 className="size-3" /> {t('admin_account')}
-            </p>
-            <Field label={tSettings('full_name')} error={errors.adminName?.message}>
-              <Input {...register('adminName', { required: t('required') })} placeholder="First Last" />
-            </Field>
-            <Field label={t('admin_email')} error={errors.adminEmail?.message}>
-              <Input type="email" {...register('adminEmail', { required: t('required') })} placeholder="admin@company.com" />
-            </Field>
-            <div className="grid grid-cols-2 gap-3">
-              <Field label={tAuth('password')} error={errors.password?.message}>
+          <FormSection title={t('admin_account')} icon={<UserCircle2 />}>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField label={tSettings('full_name')} htmlFor="org-admin-name" error={errors.adminName?.message}>
                 <Input
+                  id="org-admin-name"
+                  {...register('adminName', { required: t('required') })}
+                  placeholder="First Last"
+                  aria-invalid={!!errors.adminName || undefined}
+                />
+              </FormField>
+              <FormField label={t('admin_email')} htmlFor="org-admin-email" error={errors.adminEmail?.message}>
+                <Input
+                  id="org-admin-email"
+                  type="email"
+                  {...register('adminEmail', { required: t('required') })}
+                  placeholder="admin@company.com"
+                  aria-invalid={!!errors.adminEmail || undefined}
+                />
+              </FormField>
+              <FormField label={tAuth('password')} htmlFor="org-password" error={errors.password?.message}>
+                <Input
+                  id="org-password"
                   type="password"
                   {...register('password', { required: t('required'), minLength: { value: 6, message: t('min_6_chars') } })}
                   placeholder="••••••"
+                  aria-invalid={!!errors.password || undefined}
                 />
-              </Field>
-              <Field label={t('role')}>
-                <select
-                  {...register('adminRole')}
-                  className="flex h-8 w-full rounded-lg border border-input bg-background px-3 text-body outline-none focus:ring-2 focus:ring-ring transition-colors"
-                >
-                  <option value="ADMIN">ADMIN</option>
-                  <option value="MANAGER">MANAGER</option>
-                </select>
-              </Field>
+              </FormField>
+              <FormField label={t('role')} htmlFor="org-role">
+                <Controller
+                  control={control}
+                  name="adminRole"
+                  render={({ field }) => (
+                    <Select
+                      value={field.value}
+                      onValueChange={(value) => field.onChange(value)}
+                      disabled={createOrg.isPending}
+                    >
+                      <SelectTrigger id="org-role" onBlur={field.onBlur}>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="ADMIN">ADMIN</SelectItem>
+                        <SelectItem value="MANAGER">MANAGER</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+              </FormField>
             </div>
-          </div>
+          </FormSection>
         </form>
 
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={onClose} disabled={createOrg.isPending} className="rounded-xl">
+          <Button type="button" variant="outline" onClick={onClose} disabled={createOrg.isPending}>
             {t('cancel')}
           </Button>
-          <Button type="submit" form="create-org-form" className="edu-gradient-btn rounded-xl" disabled={createOrg.isPending}>
-            {createOrg.isPending && <Loader2 className="mr-2 size-3.5 animate-spin" />}
+          <Button type="submit" form="create-org-form" disabled={createOrg.isPending}>
+            {createOrg.isPending && <Loader2 className="mr-2 size-4 animate-spin" />}
             {t('create_organization')}
           </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  );
-}
-
-function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
-  return (
-    <div className="space-y-1.5">
-      <Label className="text-caption">{label}</Label>
-      {children}
-      {error && <p className="text-caption text-destructive">{error}</p>}
-    </div>
   );
 }

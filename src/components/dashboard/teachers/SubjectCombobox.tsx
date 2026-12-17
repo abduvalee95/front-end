@@ -27,9 +27,11 @@ interface SubjectComboboxProps {
   onChange: (subjects: string[]) => void;
   /** Subjects that will be created on save (new, not yet in DB) */
   onPendingChange?: (pending: string[]) => void;
+  /** Marks the trigger as invalid, matching Input's aria-invalid styling. */
+  invalid?: boolean;
 }
 
-export function SubjectCombobox({ value, onChange, onPendingChange }: SubjectComboboxProps) {
+export function SubjectCombobox({ value, onChange, onPendingChange, invalid = false }: SubjectComboboxProps) {
   const t = useTranslations('subjects');
   const { data: orgSubjects = [] } = useSubjects();
   const [open, setOpen] = useState(false);
@@ -78,34 +80,30 @@ export function SubjectCombobox({ value, onChange, onPendingChange }: SubjectCom
   return (
     <div className="space-y-2">
       <Popover open={open} onOpenChange={setOpen}>
-        <PopoverTrigger>
-          {/* role="combobox" promises a screen reader that this control owns a
-              popup and can report its state. It carried aria-expanded but no
-              aria-controls, so the popup it expanded was never identified.
-              The visible text is only ever the placeholder — selections render
-              as badges below — so the accessible name has to say what is
-              chosen, or the control announces "empty" with three subjects
-              picked. */}
-          <button
-            type="button"
-            role="combobox"
-            aria-expanded={open}
-            aria-controls={listboxId}
-            aria-haspopup="listbox"
-            aria-label={
-              value.length > 0
-                ? `${t('placeholder')}: ${value.join(', ')}`
-                : t('placeholder')
-            }
-            className="flex h-9 w-full items-center justify-between rounded-md border border-input bg-transparent px-3 py-2 text-body shadow-sm ring-offset-background focus:outline-none focus:ring-1 focus:ring-ring"
-          >
-            <span className="text-muted-foreground">
-              {t('placeholder')}
-            </span>
-            <ChevronsUpDown className="ml-2 h-3.5 w-3.5 shrink-0 opacity-50" />
-          </button>
+        <PopoverTrigger
+          render={
+            <button
+              type="button"
+              role="combobox"
+              aria-expanded={open}
+              aria-controls={listboxId}
+              aria-haspopup="listbox"
+              aria-label={
+                value.length > 0
+                  ? `${t('placeholder')}: ${value.join(', ')}`
+                  : t('placeholder')
+              }
+              aria-invalid={invalid || undefined}
+              className="flex h-9 w-full items-center justify-between gap-2 rounded-control border border-input bg-card px-3 py-2 text-left text-body text-foreground transition-[border-color,box-shadow,background-color] outline-none hover:border-muted-foreground/35 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25 aria-invalid:border-danger aria-invalid:ring-3 aria-invalid:ring-danger/20 dark:bg-input/30 dark:hover:border-muted-foreground/45"
+            />
+          }
+        >
+          <span className="truncate text-muted-foreground">
+            {value.length > 0 ? value.join(', ') : t('placeholder')}
+          </span>
+          <ChevronsUpDown className="ml-2 h-3.5 w-3.5 shrink-0 opacity-50" />
         </PopoverTrigger>
-        <PopoverContent id={listboxId} className="w-full p-0" align="start">
+        <PopoverContent id={listboxId} className="w-(--anchor-width) p-0" align="start">
           <Command shouldFilter={false}>
             <CommandInput
               placeholder={t('search_placeholder')}

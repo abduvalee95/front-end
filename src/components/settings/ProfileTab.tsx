@@ -2,15 +2,14 @@
 
 import { useState, useRef } from 'react';
 import { useTranslations } from '@/i18n/index';
-import { User, Upload, X, Save, Key, Eye, EyeOff } from 'lucide-react';
+import { User, Upload, X, Save, Key, Eye, EyeOff, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Progress } from '@/components/ui/progress';
+import { FormField } from '@/components/ui/form';
 import { toast } from 'sonner';
-import { Loader2 } from 'lucide-react';
 import { userService } from '@/services/users';
 import { getErrorMessage } from '@/lib/api/client';
 import { useAuthStore } from '@/store/auth.store';
@@ -85,6 +84,12 @@ export function ProfileTab({ user, profileData, handleProfileChange }: ProfileTa
     return strength;
   };
 
+  const passwordFields = [
+    { key: 'current' as const, label: t('current_password') },
+    { key: 'new' as const, label: t('new_password') },
+    { key: 'confirm' as const, label: t('confirm_password') },
+  ];
+
   return (
     <div className="space-y-6 transition-all duration-300 animate-in fade-in slide-in-from-bottom-4">
       {/* Avatar Section */}
@@ -118,7 +123,7 @@ export function ProfileTab({ user, profileData, handleProfileChange }: ProfileTa
             <div className="flex-1">
               <p className="text-h3 text-foreground">{profileData.full_name}</p>
               <p className="text-body-sm capitalize text-muted-foreground">{user?.role?.replace('_', ' ').toLowerCase()}</p>
-              <div className="flex gap-2 mt-3">
+              <div className="mt-3 flex gap-2">
                 <Button size="sm" variant="secondary" onClick={() => fileInputRef.current?.click()}>
                   <Upload className="size-4" />
                   {t('change_photo')}
@@ -141,47 +146,41 @@ export function ProfileTab({ user, profileData, handleProfileChange }: ProfileTa
           <CardTitle>{t('personal_info')}</CardTitle>
           <CardDescription>{t('personal_info_desc')}</CardDescription>
         </CardHeader>
-        <CardContent className="p-6 space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="full_name" className="text-h4">{t('full_name')}</Label>
-              <Input 
-                id="full_name" 
-                value={profileData.full_name} 
+        <CardContent className="p-6">
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <FormField label={t('full_name')} htmlFor="full_name">
+              <Input
+                id="full_name"
+                value={profileData.full_name}
                 onChange={(e) => handleProfileChange('full_name', e.target.value)}
-                className="h-11"
               />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="profile_email" className="text-h4">{t('email')}</Label>
-              <Input 
-                id="profile_email" 
-                type="email" 
-                value={profileData.email} 
+            </FormField>
+            <FormField label={t('email')} htmlFor="profile_email">
+              <Input
+                id="profile_email"
+                type="email"
+                value={profileData.email}
                 onChange={(e) => handleProfileChange('email', e.target.value)}
-                className="h-11"
               />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="profile_phone" className="text-h4">{t('phone')}</Label>
-              <Input 
-                id="profile_phone" 
-                value={profileData.phone} 
+            </FormField>
+            <FormField label={t('phone')} htmlFor="profile_phone">
+              <Input
+                id="profile_phone"
+                type="tel"
+                value={profileData.phone}
                 onChange={(e) => handleProfileChange('phone', e.target.value)}
-                className="h-11"
                 placeholder="+996 XX XXX XX XX"
               />
-            </div>
-            <div className="space-y-2">
-              <Label className="text-h4">{t('role')}</Label>
-              <div className="flex h-11 items-center rounded-control border border-border bg-muted px-3 text-body-sm text-muted-foreground">
-                {user?.role?.replace('_', ' ')}
+            </FormField>
+            <FormField label={t('role')}>
+              <div className="flex h-9 items-center rounded-control border border-border bg-muted px-3 text-body-sm capitalize text-muted-foreground">
+                {user?.role?.replace('_', ' ')?.toLowerCase()}
               </div>
-            </div>
+            </FormField>
           </div>
         </CardContent>
         <CardFooter className="justify-end px-6 py-4">
-          <Button onClick={handleSaveProfile} disabled={savingProfile}>
+          <Button onClick={handleSaveProfile} disabled={savingProfile} className="gap-2">
             {savingProfile ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
             {t('save_changes')}
           </Button>
@@ -197,97 +196,54 @@ export function ProfileTab({ user, profileData, handleProfileChange }: ProfileTa
           </CardTitle>
           <CardDescription>{t('change_password_desc')}</CardDescription>
         </CardHeader>
-        <CardContent className="p-6 space-y-4">
-          <div className="space-y-4 max-w-md">
-            <div className="space-y-2">
-              <Label className="text-h4">{t('current_password')}</Label>
-              <div className="relative">
-                <Input 
-                  type={showPassword.current ? 'text' : 'password'} 
-                  value={passwordData.current}
-                  onChange={(e) => setPasswordData(prev => ({ ...prev, current: e.target.value }))}
-                  className="h-11 pr-10"
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={t('toggle_password')}
-                  aria-pressed={showPassword.current}
-                  onClick={() => setShowPassword(prev => ({ ...prev, current: !prev.current }))}
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2"
-                >
-                  {showPassword.current ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                </Button>
-              </div>
-            </div>
-            
-            <div className="space-y-2">
-              <Label className="text-h4">{t('new_password')}</Label>
-              <div className="relative">
-                <Input 
-                  type={showPassword.new ? 'text' : 'password'} 
-                  value={passwordData.new}
-                  onChange={(e) => setPasswordData(prev => ({ ...prev, new: e.target.value }))}
-                  className="h-11 pr-10"
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={t('toggle_password')}
-                  aria-pressed={showPassword.new}
-                  onClick={() => setShowPassword(prev => ({ ...prev, new: !prev.new }))}
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2"
-                >
-                  {showPassword.new ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                </Button>
-              </div>
-              {passwordData.new && (
-                <div className="space-y-2">
-                  <div className="flex justify-between text-caption">
-                    <span className="text-muted-foreground">{t('password_strength')}</span>
-                    <span className={
-                      getPasswordStrength(passwordData.new) >= 75 ? 'font-medium text-success-emphasis' :
-                      getPasswordStrength(passwordData.new) >= 50 ? 'font-medium text-warning-emphasis' : 'font-medium text-danger-emphasis'
-                    }>
-                      {getPasswordStrength(passwordData.new) >= 75 ? t('strong') : 
-                       getPasswordStrength(passwordData.new) >= 50 ? t('medium') : t('weak')}
-                    </span>
-                  </div>
-                  <Progress value={getPasswordStrength(passwordData.new)} className="h-2" />
+        <CardContent className="p-6">
+          <div className="max-w-md space-y-4">
+            {passwordFields.map(({ key, label }) => (
+              <FormField key={key} label={label} htmlFor={`profile-password-${key}`}>
+                <div className="relative">
+                  <Input
+                    id={`profile-password-${key}`}
+                    type={showPassword[key] ? 'text' : 'password'}
+                    value={passwordData[key]}
+                    onChange={(e) => setPasswordData(prev => ({ ...prev, [key]: e.target.value }))}
+                    className="pr-10"
+                  />
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon-sm"
+                    aria-label={t('toggle_password')}
+                    aria-pressed={showPassword[key]}
+                    onClick={() => setShowPassword(prev => ({ ...prev, [key]: !prev[key] }))}
+                    className="absolute right-1 top-1/2 -translate-y-1/2"
+                  >
+                    {showPassword[key] ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
+                  </Button>
                 </div>
-              )}
-            </div>
-            
-            <div className="space-y-2">
-              <Label className="text-h4">{t('confirm_password')}</Label>
-              <div className="relative">
-                <Input 
-                  type={showPassword.confirm ? 'text' : 'password'} 
-                  value={passwordData.confirm}
-                  onChange={(e) => setPasswordData(prev => ({ ...prev, confirm: e.target.value }))}
-                  className="h-11 pr-10"
-                />
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon-sm"
-                  aria-label={t('toggle_password')}
-                  aria-pressed={showPassword.confirm}
-                  onClick={() => setShowPassword(prev => ({ ...prev, confirm: !prev.confirm }))}
-                  className="absolute right-1.5 top-1/2 -translate-y-1/2"
-                >
-                  {showPassword.confirm ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                </Button>
-              </div>
-            </div>
+                {key === 'new' && passwordData.new && (
+                  <div className="space-y-2 pt-1">
+                    <div className="flex justify-between text-caption">
+                      <span className="text-muted-foreground">{t('password_strength')}</span>
+                      <span className={
+                        getPasswordStrength(passwordData.new) >= 75 ? 'font-medium text-success-emphasis' :
+                        getPasswordStrength(passwordData.new) >= 50 ? 'font-medium text-warning-emphasis' : 'font-medium text-danger-emphasis'
+                      }>
+                        {getPasswordStrength(passwordData.new) >= 75 ? t('strong') :
+                         getPasswordStrength(passwordData.new) >= 50 ? t('medium') : t('weak')}
+                      </span>
+                    </div>
+                    <Progress value={getPasswordStrength(passwordData.new)} className="h-2" />
+                  </div>
+                )}
+              </FormField>
+            ))}
           </div>
         </CardContent>
         <CardFooter className="justify-end px-6 py-4">
           <Button
             onClick={handleUpdatePassword}
             disabled={savingPassword || !passwordData.current || passwordData.new.length < 6 || passwordData.new !== passwordData.confirm}
+            className="gap-2"
           >
             {savingPassword ? <Loader2 className="size-4 animate-spin" /> : <Key className="size-4" />}
             {t('update_password')}

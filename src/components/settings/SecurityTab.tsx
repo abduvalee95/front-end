@@ -12,18 +12,18 @@ export function SecurityTab() {
 
   return (
     <div className="space-y-6 transition-all duration-300 animate-in fade-in slide-in-from-bottom-4">
-      <Card className="border-border shadow-sm">
+      <Card>
         <CardHeader className="border-b border-border">
-          <CardTitle className="text-h3 flex items-center gap-2">
+          <CardTitle className="flex items-center gap-2 text-h3">
             <ShieldCheck className="size-5 text-primary" />
             {t('security_settings')}
           </CardTitle>
           <CardDescription>{t('security_settings_desc')}</CardDescription>
         </CardHeader>
-        <CardContent className="p-6 space-y-4">
-          <div className="flex items-center justify-between p-4 rounded-xl border border-border bg-muted/50 dark:bg-card/50">
+        <CardContent className="space-y-3 p-6">
+          <div className="flex items-center justify-between gap-4 rounded-control border border-border bg-muted/50 p-4">
             <div className="flex items-center gap-3">
-              <div className="size-10 rounded-lg bg-primary-muted/30 flex items-center justify-center">
+              <div className="flex size-10 items-center justify-center rounded-control bg-primary-muted">
                 <Smartphone className="size-5 text-primary-emphasis" />
               </div>
               <div>
@@ -31,12 +31,12 @@ export function SecurityTab() {
                 <p className="text-caption text-muted-foreground">{t('two_factor_auth_desc')}</p>
               </div>
             </div>
-            <Badge variant="secondary">{t('coming_soon')}</Badge>
+            <Badge variant="neutral">{t('coming_soon')}</Badge>
           </div>
 
-          <div className="flex items-center justify-between p-4 rounded-xl border border-border bg-muted/50 dark:bg-card/50">
+          <div className="flex items-center justify-between gap-4 rounded-control border border-border bg-muted/50 p-4">
             <div className="flex items-center gap-3">
-              <div className="size-10 rounded-lg bg-primary-muted/30 flex items-center justify-center">
+              <div className="flex size-10 items-center justify-center rounded-control bg-primary-muted">
                 <Clock className="size-5 text-primary-emphasis" />
               </div>
               <div>
@@ -47,9 +47,9 @@ export function SecurityTab() {
             <Switch defaultChecked />
           </div>
 
-          <div className="flex items-center justify-between p-4 rounded-xl border border-border bg-muted/50 dark:bg-card/50">
+          <div className="flex items-center justify-between gap-4 rounded-control border border-border bg-muted/50 p-4">
             <div className="flex items-center gap-3">
-              <div className="size-10 rounded-lg bg-warning-muted/30 flex items-center justify-center">
+              <div className="flex size-10 items-center justify-center rounded-control bg-warning-muted">
                 <Mail className="size-5 text-warning-emphasis" />
               </div>
               <div>

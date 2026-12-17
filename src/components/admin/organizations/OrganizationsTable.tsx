@@ -38,6 +38,7 @@ import {
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { OrganizationStatusBadge } from './OrganizationStatusBadge';
@@ -138,23 +139,35 @@ export default function OrganizationsTable({
             )}
           </div>
 
-          <select
-            value={statusFilter}
-            onChange={(e) => { setStatusFilter(e.target.value as OrganizationStatus | ''); setPage(1); }}
-            className="h-8 rounded-lg border border-input bg-background px-3 text-body text-foreground outline-none focus:ring-2 focus:ring-ring transition-colors"
+          <Select
+            value={statusFilter || '_all_'}
+            onValueChange={(value) => {
+              setStatusFilter(value === '_all_' || !value ? '' : (value as OrganizationStatus));
+              setPage(1);
+            }}
+            items={{
+              _all_: t('orgs.all_statuses'),
+              ACTIVE: t('active'),
+              INACTIVE: t('inactive'),
+            }}
           >
-            <option value="">{t('orgs.all_statuses')}</option>
-            <option value="ACTIVE">{t('active')}</option>
-            <option value="INACTIVE">{t('inactive')}</option>
-          </select>
+            <SelectTrigger className="w-full sm:w-[170px]" aria-label={t('orgs.all_statuses')}>
+              <SelectValue placeholder={t('orgs.all_statuses')} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="_all_">{t('orgs.all_statuses')}</SelectItem>
+              <SelectItem value="ACTIVE">{t('active')}</SelectItem>
+              <SelectItem value="INACTIVE">{t('inactive')}</SelectItem>
+            </SelectContent>
+          </Select>
 
-          <Button variant="ghost" size="icon" onClick={() => refetch()} title={t('refresh')} className="size-8 shrink-0">
+          <Button variant="ghost" size="icon" onClick={() => refetch()} title={t('refresh')}>
             <RefreshCw className="size-4" />
           </Button>
 
           <div className="sm:ml-auto">
-            <Button size="sm" onClick={onCreateClick} className="edu-gradient-btn rounded-lg h-8 w-full sm:w-auto">
-              <Plus className="mr-1.5 size-4" />
+            <Button onClick={onCreateClick} className="w-full sm:w-auto">
+              <Plus className="size-4" />
               {t('orgs.create')}
             </Button>
           </div>

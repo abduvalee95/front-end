@@ -25,6 +25,7 @@ import { courseService } from '@/services/courses';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Card, CardContent } from '@/components/ui/card';
 import { PageHeader } from '@/components/ui/page-header';
@@ -143,16 +144,25 @@ export function CoursesWorkspace() {
               </Button>
             )}
           </div>
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="h-9 rounded-lg border border-input bg-card backdrop-blur-sm px-3 text-body text-foreground outline-none transition-colors focus:ring-2 focus:ring-ring"
+          <Select
+            value={statusFilter || '_all_'}
+            onValueChange={(value) => setStatusFilter(!value || value === '_all_' ? '' : value)}
+            items={{
+              _all_: t('all_statuses'),
+              ACTIVE: t('status_active'),
+              INACTIVE: t('status_inactive'),
+            }}
           >
-            <option value="">{t('all_statuses')}</option>
-            <option value="ACTIVE">{t('status_active')}</option>
-            <option value="INACTIVE">{t('status_inactive')}</option>
-          </select>
-          <Button variant="outline" size="icon" onClick={refresh} className="size-9 shrink-0 bg-card" title={t('refresh')}>
+            <SelectTrigger className="w-full sm:w-[180px]" aria-label={t('all_statuses')}>
+              <SelectValue placeholder={t('all_statuses')} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="_all_">{t('all_statuses')}</SelectItem>
+              <SelectItem value="ACTIVE">{t('status_active')}</SelectItem>
+              <SelectItem value="INACTIVE">{t('status_inactive')}</SelectItem>
+            </SelectContent>
+          </Select>
+          <Button variant="outline" size="icon" onClick={refresh} title={t('refresh')}>
             <RefreshCw className={cn('size-4', coursesQuery.isLoading && 'animate-spin')} />
           </Button>
         </div>

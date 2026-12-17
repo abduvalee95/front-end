@@ -6,14 +6,10 @@ import { useTranslations } from '@/i18n/index';
 import { Loader2, Plus, CreditCard } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
-  DialogHeader,
-  DialogTitle,
 } from '@/components/ui/dialog';
 import {
   Select,
@@ -22,6 +18,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { FormField, FormModalHeader } from '@/components/ui/form';
 import { createPaymentIntentTracker } from '@/lib/api/payment-intent';
 import { useCreatePayment } from '@/hooks/useFinance';
 import { useStudents } from '@/hooks/useStudents';
@@ -123,23 +120,22 @@ export function AddPaymentModal({ open, onClose, studentId, studentName }: AddPa
 
     <Dialog open={open} onOpenChange={(v) => !v && handleClose()}>
       <DialogContent>
-        <DialogHeader>
-          <div className="flex items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-success/10 text-success-emphasis">
-              <CreditCard className="size-5" />
-            </div>
-            <div>
-              <DialogTitle>{t('add_payment')}</DialogTitle>
-              <DialogDescription>{t('record_new_payment')}</DialogDescription>
-            </div>
-          </div>
-        </DialogHeader>
+        <FormModalHeader
+          icon={<CreditCard />}
+          title={t('add_payment')}
+          description={t('record_new_payment')}
+          tone="success"
+        />
 
-        <form id="add-payment-form" onSubmit={handleSubmit(onSubmit)} className="space-y-4 pt-2">
-          <div className="space-y-1.5">
-            <Label className="text-caption">{tCommon('student')} *</Label>
+        <form id="add-payment-form" onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <FormField
+            label={tCommon('student')}
+            htmlFor={!studentId ? 'payment-student' : undefined}
+            required={!studentId}
+            error={errors.student_id ? tCommon('required') : undefined}
+          >
             {studentId ? (
-              <div className="flex h-9 items-center rounded-xl border border-border/60 bg-muted/40 px-3 text-h4">
+              <div className="flex h-9 items-center rounded-control border border-border bg-muted/40 px-3 text-body text-foreground">
                 {studentName ?? studentId}
               </div>
             ) : (
@@ -153,7 +149,7 @@ export function AddPaymentModal({ open, onClose, studentId, studentName }: AddPa
                   onValueChange={(v) => setValue('student_id', v ?? '', { shouldValidate: true })}
                   disabled={createPayment.isPending}
                 >
-                  <SelectTrigger className="rounded-xl h-9">
+                  <SelectTrigger id="payment-student" aria-invalid={!!errors.student_id || undefined}>
                     {selectedStudent
                       ? <span className="truncate">{selectedStudent.name}{(selectedStudent as { phone?: string }).phone ? ` — ${(selectedStudent as { phone?: string }).phone}` : ''}</span>
                       : <SelectValue placeholder={tCommon('select_student')} />}
@@ -166,34 +162,37 @@ export function AddPaymentModal({ open, onClose, studentId, studentName }: AddPa
                     ))}
                   </SelectContent>
                 </Select>
-                {errors.student_id && <p className="text-caption text-destructive">{tCommon('required')}</p>}
               </>
             )}
-          </div>
+          </FormField>
 
           <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label className="text-caption">{t('amount')} (KGS) *</Label>
+            <FormField
+              label={`${t('amount')} (KGS)`}
+              htmlFor="payment-amount"
+              required
+              error={errors.amount ? tCommon('required') : undefined}
+            >
               <Input
+                id="payment-amount"
                 type="number"
                 min="0"
                 step="1"
                 placeholder={t('amount_placeholder')}
-                className="rounded-xl"
                 {...register('amount', { required: true, min: 1 })}
                 disabled={createPayment.isPending}
+                aria-invalid={!!errors.amount || undefined}
+                className="tabular-nums"
               />
-              {errors.amount && <p className="text-caption text-destructive">{tCommon('required')}</p>}
-            </div>
+            </FormField>
 
-            <div className="space-y-1.5">
-              <Label className="text-caption">{t('payment_type')} *</Label>
+            <FormField label={t('payment_type')} htmlFor="payment-method" required>
               <Select
                 value={methodValue}
                 onValueChange={(v) => setValue('method', (v ?? 'CASH') as PaymentMethod)}
                 disabled={createPayment.isPending}
               >
-                <SelectTrigger className="rounded-xl h-9">
+                <SelectTrigger id="payment-method">
                   <SelectValue>{(v: string) => methodLabel(v)}</SelectValue>
                 </SelectTrigger>
                 <SelectContent>
@@ -202,29 +201,27 @@ export function AddPaymentModal({ open, onClose, studentId, studentName }: AddPa
                   <SelectItem value="TRANSFER">{t('method_transfer')}</SelectItem>
                 </SelectContent>
               </Select>
-            </div>
+            </FormField>
           </div>
 
-          <div className="space-y-1.5">
-            <Label className="text-caption">{tCommon('description')} ({tCommon('optional')})</Label>
+          <FormField label={tCommon('description')} hint={tCommon('optional')} htmlFor="payment-description">
             <Input
+              id="payment-description"
               placeholder={t('description_placeholder')}
-              className="rounded-xl"
               {...register('description')}
               disabled={createPayment.isPending}
             />
-          </div>
+          </FormField>
         </form>
 
         <DialogFooter>
-          <Button variant="outline" onClick={handleClose} disabled={createPayment.isPending} className="rounded-xl">
+          <Button variant="outline" onClick={handleClose} disabled={createPayment.isPending}>
             {tCommon('cancel')}
           </Button>
           <Button
             type="submit"
             form="add-payment-form"
             disabled={createPayment.isPending}
-            
           >
             {createPayment.isPending && <Loader2 className="mr-2 size-4 animate-spin" />}
             <Plus className="mr-1.5 size-4" />

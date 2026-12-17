@@ -5,10 +5,10 @@ import { useTranslations } from '@/i18n/index';
 import { Send, MessageSquare, Info, Loader2, TestTube, Save } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { FormField } from '@/components/ui/form';
 import { toast } from 'sonner';
 
 import type { OrganizationSettings } from '@/services/organization';
@@ -78,12 +78,12 @@ export function IntegrationsTab({
   return (
     <div className="space-y-6 transition-all duration-300 animate-in fade-in slide-in-from-bottom-4">
       {/* Telegram */}
-      <Card className={`border-border shadow-sm overflow-hidden transition-all duration-300 ${formData.telegram_enabled ? 'ring-1 ring-primary/20' : ''}`}>
-        <CardHeader className={`border-b transition-colors ${formData.telegram_enabled ? 'bg-primary-muted/50 dark:bg-primary-muted/20' : 'bg-muted/50 dark:bg-card/50'}`}>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <div className={`size-12 rounded-xl flex items-center justify-center transition-colors ${ formData.telegram_enabled ? 'bg-primary text-primary-foreground' : 'bg-muted dark:bg-card text-muted-foreground' }`}>
-                <Send className="size-6" />
+      <Card className={`overflow-hidden transition-all duration-300 ${formData.telegram_enabled ? 'ring-1 ring-primary/20' : ''}`}>
+        <CardHeader className={`border-b transition-colors ${formData.telegram_enabled ? 'bg-primary-muted/50' : 'bg-muted/50'}`}>
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className={`flex size-10 shrink-0 items-center justify-center rounded-control transition-colors ${ formData.telegram_enabled ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground' }`}>
+                <Send className="size-5" />
               </div>
               <div>
                 <CardTitle className="text-h3">{t('telegram_bot')}</CardTitle>
@@ -96,35 +96,33 @@ export function IntegrationsTab({
             />
           </div>
         </CardHeader>
-        <CardContent className={`p-6 space-y-4 transition-opacity ${formData.telegram_enabled ? 'opacity-100' : 'opacity-50 pointer-events-none'}`}>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label className="text-h4">{t('bot_token')}</Label>
-              <Input 
+        <CardContent className={`space-y-4 p-6 transition-opacity ${formData.telegram_enabled ? 'opacity-100' : 'pointer-events-none opacity-50'}`}>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <FormField label={t('bot_token')} htmlFor="telegram-bot-token" hint={t('bot_token_help')}>
+              <Input
+                id="telegram-bot-token"
                 type="password"
-                value={formData.telegram_bot_token || ''} 
+                value={formData.telegram_bot_token || ''}
                 onChange={(e) => handleOrgInputChange('telegram_bot_token', e.target.value)}
                 placeholder="123456789:ABCdefGHIjklMNOpqrSTUvwxyz"
-                className="h-11 tabular-nums text-body"
+                className="tabular-nums"
               />
-              <p className="text-caption text-muted-foreground">{t('bot_token_help')}</p>
-            </div>
-            <div className="space-y-2">
-              <Label className="text-h4">{t('chat_id')}</Label>
-              <Input 
-                value={formData.telegram_chat_id || ''} 
+            </FormField>
+            <FormField label={t('chat_id')} htmlFor="telegram-chat-id" hint={t('chat_id_help')}>
+              <Input
+                id="telegram-chat-id"
+                value={formData.telegram_chat_id || ''}
                 onChange={(e) => handleOrgInputChange('telegram_chat_id', e.target.value)}
                 placeholder="-1001234567890"
-                className="h-11 tabular-nums text-body"
+                className="tabular-nums"
               />
-              <p className="text-caption text-muted-foreground">{t('chat_id_help')}</p>
-            </div>
+            </FormField>
           </div>
           
           {formData.telegram_enabled && formData.telegram_bot_token && formData.telegram_chat_id && (
-            <Alert className={`${ telegramStatus === 'success' ? 'border-success/50 bg-success-muted/20' : telegramStatus === 'error' ? 'border-danger/50 bg-danger-muted/20' : 'border-primary/50 bg-primary-muted/20' }`}>
+            <Alert className={`rounded-control ${ telegramStatus === 'success' ? 'border-success/50 bg-success-muted/20' : telegramStatus === 'error' ? 'border-danger/50 bg-danger-muted/20' : 'border-primary/50 bg-primary-muted/20' }`}>
               <Info className="size-4" />
-              <AlertDescription className="flex items-center justify-between">
+              <AlertDescription className="flex items-center justify-between gap-3">
                 <span className="text-body">
                   {telegramStatus === 'success' ? t('connection_verified') :
                    telegramStatus === 'error' ? t('connection_failed') :
@@ -149,12 +147,12 @@ export function IntegrationsTab({
       </Card>
 
       {/* WhatsApp */}
-      <Card className={`border-border shadow-sm overflow-hidden transition-all duration-300 ${formData.whatsapp_enabled ? 'ring-1 ring-success/20' : ''}`}>
-        <CardHeader className={`border-b transition-colors ${formData.whatsapp_enabled ? 'bg-success-muted/50 dark:bg-success-muted/20' : 'bg-muted/50 dark:bg-card/50'}`}>
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-4">
-              <div className={`size-12 rounded-xl flex items-center justify-center transition-colors ${ formData.whatsapp_enabled ? 'bg-success text-success-foreground' : 'bg-muted dark:bg-card text-muted-foreground' }`}>
-                <MessageSquare className="size-6" />
+      <Card className={`overflow-hidden transition-all duration-300 ${formData.whatsapp_enabled ? 'ring-1 ring-success/20' : ''}`}>
+        <CardHeader className={`border-b transition-colors ${formData.whatsapp_enabled ? 'bg-success-muted/50' : 'bg-muted/50'}`}>
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className={`flex size-10 shrink-0 items-center justify-center rounded-control transition-colors ${ formData.whatsapp_enabled ? 'bg-success text-success-foreground' : 'bg-muted text-muted-foreground' }`}>
+                <MessageSquare className="size-5" />
               </div>
               <div>
                 <CardTitle className="text-h3">{t('whatsapp_api')}</CardTitle>
@@ -167,40 +165,40 @@ export function IntegrationsTab({
             />
           </div>
         </CardHeader>
-        <CardContent className={`p-6 space-y-4 transition-opacity ${formData.whatsapp_enabled ? 'opacity-100' : 'opacity-50 pointer-events-none'}`}>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label className="text-h4">{t('cloud_api_token')}</Label>
-              <Input 
+        <CardContent className={`space-y-4 p-6 transition-opacity ${formData.whatsapp_enabled ? 'opacity-100' : 'pointer-events-none opacity-50'}`}>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            <FormField label={t('cloud_api_token')} htmlFor="whatsapp-cloud-token">
+              <Input
+                id="whatsapp-cloud-token"
                 type="password"
-                value={formData.whatsapp_cloud_token || ''} 
+                value={formData.whatsapp_cloud_token || ''}
                 onChange={(e) => handleOrgInputChange('whatsapp_cloud_token', e.target.value)}
-                className="h-11 tabular-nums text-body"
+                className="tabular-nums"
               />
-            </div>
-            <div className="space-y-2">
-              <Label className="text-h4">{t('phone_number_id')}</Label>
-              <Input 
-                value={formData.whatsapp_phone_number_id || ''} 
+            </FormField>
+            <FormField label={t('phone_number_id')} htmlFor="whatsapp-phone-number-id">
+              <Input
+                id="whatsapp-phone-number-id"
+                value={formData.whatsapp_phone_number_id || ''}
                 onChange={(e) => handleOrgInputChange('whatsapp_phone_number_id', e.target.value)}
-                className="h-11 tabular-nums text-body"
+                className="tabular-nums"
               />
-            </div>
-            <div className="space-y-2 md:col-span-2">
-              <Label className="text-h4">{t('default_target_number')}</Label>
-              <Input 
-                value={formData.whatsapp_target || ''} 
+            </FormField>
+            <FormField label={t('default_target_number')} htmlFor="whatsapp-target" className="md:col-span-2">
+              <Input
+                id="whatsapp-target"
+                value={formData.whatsapp_target || ''}
                 onChange={(e) => handleOrgInputChange('whatsapp_target', e.target.value)}
                 placeholder="996901234567"
-                className="h-11 tabular-nums text-body"
+                className="tabular-nums"
               />
-            </div>
+            </FormField>
           </div>
           
           {formData.whatsapp_enabled && formData.whatsapp_cloud_token && formData.whatsapp_phone_number_id && (
-            <Alert className={`${ whatsappStatus === 'success' ? 'border-success/50 bg-success-muted/20' : whatsappStatus === 'error' ? 'border-danger/50 bg-danger-muted/20' : 'border-success/50 bg-success-muted/20' }`}>
+            <Alert className={`rounded-control ${ whatsappStatus === 'success' ? 'border-success/50 bg-success-muted/20' : whatsappStatus === 'error' ? 'border-danger/50 bg-danger-muted/20' : 'border-success/50 bg-success-muted/20' }`}>
               <Info className="size-4" />
-              <AlertDescription className="flex items-center justify-between">
+              <AlertDescription className="flex items-center justify-between gap-3">
                 <span className="text-body">
                   {whatsappStatus === 'success' ? t('connection_verified') :
                    whatsappStatus === 'error' ? t('connection_failed') :
@@ -224,16 +222,12 @@ export function IntegrationsTab({
         </CardContent>
       </Card>
 
-      <CardFooter className="flex justify-end px-0">
-        <Button 
-          onClick={handleSaveOrganization} 
-          disabled={updateSettingsPending}
-          className="bg-primary hover:bg-primary/90"
-        >
-          {updateSettingsPending ? <Loader2 className="size-4 mr-2 animate-spin" /> : <Save className="size-4 mr-2" />}
+      <div className="flex justify-end">
+        <Button onClick={handleSaveOrganization} disabled={updateSettingsPending} className="gap-2">
+          {updateSettingsPending ? <Loader2 className="size-4 animate-spin" /> : <Save className="size-4" />}
           {t('save_integration_settings')}
         </Button>
-      </CardFooter>
+      </div>
     </div>
   );
 }

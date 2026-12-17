@@ -3,18 +3,14 @@
 import { subjectsToCreate, teacherPhoneRules, trimTeacherText } from './teacher-form';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { Loader2, GraduationCap, UserCircle2 } from 'lucide-react';
+import { Loader2, GraduationCap, UserCircle2, Wallet } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
-  DialogHeader,
-  DialogTitle,
 } from '@/components/ui/dialog';
 import {
   Select,
@@ -23,6 +19,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
+import { FormField, FormModalHeader, FormSection } from '@/components/ui/form';
 import { useCreateTeacher } from '@/hooks/useTeachers';
 import { useSubjects, useCreateSubject } from '@/hooks/useSubjects';
 import { SubjectCombobox } from './SubjectCombobox';
@@ -122,126 +119,137 @@ export function CreateTeacherModal({ open, onClose }: CreateTeacherModalProps) {
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && !busy && closeForm()}>
-      <DialogContent className="sm:max-w-[540px]">
-        <DialogHeader>
-          <div className="flex items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <GraduationCap className="size-5" />
-            </div>
-            <div>
-              <DialogTitle>{t('add_teacher')}</DialogTitle>
-              <DialogDescription>{t('add_teacher_desc')}</DialogDescription>
-            </div>
-          </div>
-        </DialogHeader>
+      <DialogContent className="sm:max-w-xl">
+        <FormModalHeader
+          icon={<GraduationCap />}
+          title={t('add_teacher')}
+          description={t('add_teacher_desc')}
+        />
 
-        <form id="create-teacher-form" onSubmit={handleSubmit(onSubmit)} className="space-y-4 py-2">
-          {/* User Info */}
-          <div className="space-y-3">
-            <p className="text-caption text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
-              <UserCircle2 className="size-3" /> {t('account_info')}
-            </p>
-            <Field label={`${t('full_name')} *`} error={errors.full_name?.message}>
-              <Input {...register('full_name', { setValueAs: trimTeacherText, required: tCommon('required') })} placeholder="e.g. John Doe" />
-            </Field>
-            <Field label={`${tCommon('email')} *`} error={errors.email?.message}>
-              <Input type="email" {...register('email', { setValueAs: trimTeacherText, required: tCommon('required') })} placeholder="teacher@school.com" />
-            </Field>
-            <Field label={`${t('phone')} *`} error={errors.phone?.message}>
-              <Input
-                type="tel"
-                {...register('phone', teacherPhoneRules(t('phone_required'), t('phone_format')))}
-                placeholder="+996XXXXXXXXX"
-              />
-            </Field>
-            <Field label={`${tAuth('password')} *`} error={errors.password?.message}>
-              <Input
-                type="password"
-                {...register('password', { required: tCommon('required'), minLength: { value: 6, message: tCommon('min_6_chars') } })}
-                placeholder="••••••••"
-              />
-            </Field>
-          </div>
+        <form id="create-teacher-form" onSubmit={handleSubmit(onSubmit)} className="space-y-5">
+          <FormSection title={t('account_info')} icon={<UserCircle2 />}>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField label={t('full_name')} required error={errors.full_name?.message}>
+                <Input
+                  {...register('full_name', { setValueAs: trimTeacherText, required: tCommon('required') })}
+                  placeholder={t('name_placeholder')}
+                  aria-invalid={!!errors.full_name}
+                />
+              </FormField>
+              <FormField label={tCommon('email')} required error={errors.email?.message}>
+                <Input
+                  type="email"
+                  {...register('email', { setValueAs: trimTeacherText, required: tCommon('required') })}
+                  placeholder={t('email_placeholder')}
+                  aria-invalid={!!errors.email}
+                />
+              </FormField>
+              <FormField label={t('phone')} required error={errors.phone?.message}>
+                <Input
+                  type="tel"
+                  {...register('phone', teacherPhoneRules(t('phone_required'), t('phone_format')))}
+                  placeholder="+996XXXXXXXXX"
+                  aria-invalid={!!errors.phone}
+                />
+              </FormField>
+              <FormField label={tAuth('password')} required error={errors.password?.message}>
+                <Input
+                  type="password"
+                  {...register('password', { required: tCommon('required'), minLength: { value: 6, message: tCommon('min_6_chars') } })}
+                  placeholder="••••••••"
+                  aria-invalid={!!errors.password}
+                />
+              </FormField>
+            </div>
+          </FormSection>
 
           <Separator />
 
-          {/* Teacher Profile */}
-          <div className="space-y-3">
-            <p className="text-caption text-muted-foreground uppercase tracking-widest flex items-center gap-1.5">
-              <GraduationCap className="size-3" /> {t('professional_info')}
-            </p>
-            <Field label={`${tCommon('subjects')} *`} error={subjectError}>
-              <SubjectCombobox value={selectedSubjects} onChange={(next) => { setSelectedSubjects(next); setSubjectError(''); }} />
-            </Field>
-            <div className="space-y-1.5">
-              <Label className="text-caption">{t('salary_type_label')}</Label>
-              <Select value={salaryType} onValueChange={(v) => setSalaryType(v as SalaryType)}>
-                <SelectTrigger><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="FIXED">{t('salary_fixed')}</SelectItem>
-                  <SelectItem value="HOURLY">{t('salary_hourly')}</SelectItem>
-                  <SelectItem value="GROUP_PERCENT">{t('salary_group_percent')}</SelectItem>
-                </SelectContent>
-              </Select>
+          <FormSection title={t('professional_info')} icon={<GraduationCap />}>
+            <FormField label={tCommon('subjects')} required error={subjectError}>
+              <SubjectCombobox
+                value={selectedSubjects}
+                onChange={(next) => { setSelectedSubjects(next); setSubjectError(''); }}
+                invalid={!!subjectError}
+              />
+            </FormField>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField label={t('salary_type_label')} htmlFor="teacher-salary-type">
+                <Select
+                  value={salaryType}
+                  onValueChange={(v) => setSalaryType(v as SalaryType)}
+                  items={{
+                    FIXED: t('salary_fixed'),
+                    HOURLY: t('salary_hourly'),
+                    GROUP_PERCENT: t('salary_group_percent'),
+                  }}
+                >
+                  <SelectTrigger id="teacher-salary-type">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="FIXED">{t('salary_fixed')}</SelectItem>
+                    <SelectItem value="HOURLY">{t('salary_hourly')}</SelectItem>
+                    <SelectItem value="GROUP_PERCENT">{t('salary_group_percent')}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </FormField>
+              {salaryType === 'FIXED' && (
+                <FormField label={t('fixed_salary_label')} icon={<Wallet />}>
+                  <Input
+                    type="number"
+                    value={fixedSalary ?? ''}
+                    onChange={(e) => setFixedSalary(e.target.value ? Number(e.target.value) : undefined)}
+                    placeholder="300"
+                    className="tabular-nums"
+                  />
+                </FormField>
+              )}
+              {salaryType === 'HOURLY' && (
+                <FormField label={t('hourly_rate_label')} error={errors.hourly_rate?.message} icon={<Wallet />}>
+                  <Input
+                    type="number"
+                    {...register('hourly_rate')}
+                    placeholder="500"
+                    step="1"
+                    className="tabular-nums"
+                    aria-invalid={!!errors.hourly_rate}
+                  />
+                </FormField>
+              )}
+              {salaryType === 'GROUP_PERCENT' && (
+                <FormField label={t('percent_rate_label')} icon={<Wallet />}>
+                  <Input
+                    type="number"
+                    min="0"
+                    max="100"
+                    value={percentRate ?? ''}
+                    onChange={(e) => setPercentRate(e.target.value ? Number(e.target.value) : undefined)}
+                    placeholder="30"
+                    className="tabular-nums"
+                  />
+                </FormField>
+              )}
             </div>
-            {salaryType === 'FIXED' && (
-              <Field label={t('fixed_salary_label')} error={undefined}>
-                <Input
-                  type="number"
-                  value={fixedSalary ?? ''}
-                  onChange={(e) => setFixedSalary(e.target.value ? Number(e.target.value) : undefined)}
-                  placeholder="300"
-                />
-              </Field>
-            )}
-            {salaryType === 'HOURLY' && (
-              <Field label={t('hourly_rate_label')} error={errors.hourly_rate?.message}>
-                <Input
-                  type="number"
-                  {...register('hourly_rate')}
-                  placeholder="500"
-                  step="1"
-                />
-              </Field>
-            )}
-            {salaryType === 'GROUP_PERCENT' && (
-              <Field label={t('percent_rate_label')} error={undefined}>
-                <Input
-                  type="number"
-                  min="0"
-                  max="100"
-                  value={percentRate ?? ''}
-                  onChange={(e) => setPercentRate(e.target.value ? Number(e.target.value) : undefined)}
-                  placeholder="30"
-                />
-              </Field>
-            )}
-            <Field label={t('qualifications')} error={errors.qualifications?.message}>
-              <Input {...register('qualifications')} placeholder="e.g. PhD in Mathematics" />
-            </Field>
-          </div>
+            <FormField label={t('qualifications')} error={errors.qualifications?.message}>
+              <Input
+                {...register('qualifications')}
+                placeholder={t('qualifications_placeholder')}
+              />
+            </FormField>
+          </FormSection>
         </form>
 
         <DialogFooter>
-          <Button type="button" variant="outline" onClick={closeForm} disabled={busy} className="rounded-xl">
+          <Button type="button" variant="outline" onClick={closeForm} disabled={busy}>
             {tCommon('cancel')}
           </Button>
-          <Button type="submit" form="create-teacher-form" className="edu-gradient-btn rounded-xl" disabled={busy}>
-            {busy && <Loader2 className="mr-2 size-3.5 animate-spin" />}
+          <Button type="submit" form="create-teacher-form" disabled={busy}>
+            {busy && <Loader2 className="size-4 animate-spin" />}
             {t('add_teacher')}
           </Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
-  );
-}
-
-function Field({ label, error, children }: { label: string; error?: string; children: React.ReactNode }) {
-  return (
-    <div className="space-y-1.5">
-      <Label className="text-caption">{label}</Label>
-      {children}
-      {error && <p className="text-caption text-destructive">{error}</p>}
-    </div>
   );
 }

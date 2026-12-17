@@ -9,6 +9,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { PageHeader } from '@/components/ui/page-header';
 import { StatCard } from '@/components/ui/stat-card';
 import { TONE_FILL, TONE_SURFACE, type Tone } from '@/components/ui/tone';
@@ -311,7 +312,7 @@ export default function AttendancePage() {
                 value={selectedGroupId}
                 onChange={(e) => setSelectedGroupId(e.target.value)}
                 aria-label={tJ('group')}
-                className="h-9 w-full rounded-control border border-border bg-card px-3 text-body-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+                className="h-9 w-full rounded-control border border-input bg-card px-3 text-body text-foreground outline-none transition-[border-color,box-shadow] focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/25"
               >
                 {visibleGroups.length === 0 ? (
                   <option value="">{tCommon('no_data')}</option>
@@ -519,17 +520,26 @@ export default function AttendancePage() {
                         className="pl-9"
                       />
                     </div>
-                    <select
+                    <Select
                       value={statusFilter}
-                      onChange={(e) => setStatusFilter(e.target.value as typeof statusFilter)}
-                      aria-label={t('all_statuses')}
-                      className="h-9 rounded-control border border-border bg-card px-3 text-body-sm text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/60"
+                      onValueChange={(value) => setStatusFilter((value ?? 'ALL') as typeof statusFilter)}
+                      items={{
+                        ALL: t('all_statuses'),
+                        PRESENT: tJ('present'),
+                        LATE: tJ('late'),
+                        ABSENT: tJ('absent'),
+                      }}
                     >
-                      <option value="ALL">{t('all_statuses')}</option>
-                      <option value="PRESENT">{tJ('present')}</option>
-                      <option value="LATE">{tJ('late')}</option>
-                      <option value="ABSENT">{tJ('absent')}</option>
-                    </select>
+                      <SelectTrigger className="w-full sm:w-[160px]" aria-label={t('all_statuses')}>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="ALL">{t('all_statuses')}</SelectItem>
+                        <SelectItem value="PRESENT">{tJ('present')}</SelectItem>
+                        <SelectItem value="LATE">{tJ('late')}</SelectItem>
+                        <SelectItem value="ABSENT">{tJ('absent')}</SelectItem>
+                      </SelectContent>
+                    </Select>
                   </div>
                 </div>
 

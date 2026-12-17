@@ -3,20 +3,18 @@
 import { useState, useMemo, useRef } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { BookOpen, Loader2, Plus, UsersRound, Percent } from 'lucide-react';
+import { BookOpen, Loader2, Plus, UsersRound, Percent, UserCircle2 } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
-  DialogHeader,
-  DialogTitle,
   DialogTrigger,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Separator } from '@/components/ui/separator';
+import { FormField, FormModalHeader, FormSection } from '@/components/ui/form';
 import { studentService } from '@/services/students';
 import { enrollmentService, type CreateEnrollmentPayload } from '@/services/enrollments';
 import { useGroups } from '@/hooks/useGroups';
@@ -198,161 +196,175 @@ export function CreateStudentModal({ open: externalOpen, onClose, trigger, paren
           )}
         />
       )}
-      <DialogContent>
-        <DialogHeader>
-          <div className="flex items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              <UsersRound className="size-5" />
-            </div>
-            <div>
-              <DialogTitle>{t(parentContact ? 'add_sibling' : 'create_student')}</DialogTitle>
-              <DialogDescription>{t(parentContact ? 'sibling_description' : 'create_student_desc')}</DialogDescription>
-            </div>
-          </div>
-        </DialogHeader>
+      <DialogContent className="sm:max-w-xl">
+        <FormModalHeader
+          icon={<UsersRound />}
+          title={t(parentContact ? 'add_sibling' : 'create_student')}
+          description={t(parentContact ? 'sibling_description' : 'create_student_desc')}
+        />
         {savedStudent && (
-          <div role="status" className="space-y-2 rounded-card border border-border bg-muted p-3 text-body-sm">
-            <p className="font-medium">{t('enrollment_pending_title')}</p>
-            <p>{t('enrollment_pending')}</p>
-            {enrollmentError && <p className="text-destructive">{enrollmentError}</p>}
+          <div role="status" className="space-y-2 rounded-card border border-border bg-muted/60 p-4 text-body-sm">
+            <p className="text-h4">{t('enrollment_pending_title')}</p>
+            <p className="text-muted-foreground">{t('enrollment_pending')}</p>
+            {enrollmentError && <p className="text-caption text-danger-emphasis">{enrollmentError}</p>}
             {savedStudent.temporaryPassword && (
-              <p>{t('temp_password')}: <code className="select-all">{savedStudent.temporaryPassword}</code></p>
+              <p className="flex flex-wrap items-center gap-1.5">
+                {t('temp_password')}:
+                <code className="rounded-control border border-border bg-card px-2 py-0.5 text-caption select-all">
+                  {savedStudent.temporaryPassword}
+                </code>
+              </p>
             )}
             <p className="text-caption text-muted-foreground">{t('enrollment_resume_hint')}</p>
           </div>
         )}
-        <form onSubmit={handleSubmit} className="space-y-4 pt-2">
-          <div className="space-y-2">
-            <Label htmlFor="name">{t('full_name')} *</Label>
-            <Input
-              id="name"
-              placeholder="Name and Surname"
-              value={formData.name}
-              onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
-              disabled={formLocked}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="phone">{t('phone')} *</Label>
-            <Input
-              id="phone"
-              placeholder="+996 90 000 00 00"
-              value={formData.phone}
-              onChange={(e) => setFormData((prev) => ({ ...prev, phone: e.target.value }))}
-              disabled={formLocked}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="address">{t('address')}</Label>
-            <Input
-              id="address"
-              placeholder="Address"
-              value={formData.address}
-              onChange={(e) => setFormData((prev) => ({ ...prev, address: e.target.value }))}
-              disabled={formLocked}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="parent">{t('parent_info')}</Label>
-            <Input
-              id="parent"
-              placeholder={t('parent_name_placeholder')}
-              value={formData.parent}
-              onChange={(e) => setFormData((prev) => ({ ...prev, parent: e.target.value }))}
-              disabled={formLocked}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label htmlFor="parent_phone">{t('parent_phone')}</Label>
-            <Input
-              id="parent_phone"
-              placeholder="+996 90 000 00 00"
-              value={formData.parent_phone}
-              onChange={(e) => setFormData((prev) => ({ ...prev, parent_phone: e.target.value }))}
-              disabled={formLocked}
-            />
-          </div>
-          <div className="space-y-2">
-            <Label className="flex items-center gap-1.5">
-              <BookOpen className="size-3.5 text-muted-foreground" />
-              {t('group')}
-            </Label>
-            <Select
-              value={formData.groupId}
-              onValueChange={(v) => setFormData((prev) => ({ ...prev, groupId: v ?? '', discount: '' }))}
-              disabled={formLocked}
-            >
-              <SelectTrigger>
-                <SelectValue placeholder={t('no_group')} />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="">{t('no_group')}</SelectItem>
-                {groups.map((g) => (
-                  <SelectItem key={g.id} value={g.id}>
-                    {g.name}
-                    {g.course?.title ? ` — ${g.course.title}` : ''}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-          {selectedGroup && (
-            <div className="rounded-xl border border-border bg-muted/40 p-3 space-y-3">
-              <div className="space-y-2">
-                <Label htmlFor="discount" className="flex items-center gap-1.5">
-                  <Percent className="size-3.5 text-muted-foreground" />
-                  {t('discount')}
-                </Label>
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <FormSection title={t('personal_info')} icon={<UserCircle2 />}>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField label={t('full_name')} htmlFor="name" required>
                 <Input
-                  id="discount"
-                  type="number"
-                  min="0"
-                  step="any"
-                  inputMode="decimal"
-                  placeholder="0"
-                  value={formData.discount}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, discount: e.target.value }))}
+                  id="name"
+                  placeholder={t('name_placeholder')}
+                  value={formData.name}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
                   disabled={formLocked}
-                  aria-invalid={discountInvalid}
                 />
-                <p className={`text-caption ${discountInvalid ? 'text-destructive' : 'text-muted-foreground'}`}>
-                  {discountInvalid ? t('discount_too_high') : t('discount_hint')}
-                </p>
-              </div>
-              {coursePrice > 0 && (
-                <div className="flex flex-col gap-1 text-caption">
-                  <div className="flex items-center justify-between text-muted-foreground">
-                    <span>{t('course_price')}</span>
-                    <span className="tabular-nums">{coursePrice.toLocaleString()} сом</span>
-                  </div>
-                  {discountNumber > 0 && (
-                    <div className="flex items-center justify-between text-muted-foreground">
-                      <span>{t('discount')}</span>
-                      <span className="tabular-nums">- {discountNumber.toLocaleString()} сом</span>
-                    </div>
-                  )}
-                  <div className="flex items-center justify-between font-semibold text-foreground pt-1 border-t border-border">
-                    <span>{t('net_price')}</span>
-                    <span className="tabular-nums">{netPrice.toLocaleString()} сом</span>
-                  </div>
-                </div>
-              )}
+              </FormField>
+              <FormField label={t('phone')} htmlFor="phone" required>
+                <Input
+                  id="phone"
+                  type="tel"
+                  placeholder={t('phone_placeholder')}
+                  value={formData.phone}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, phone: e.target.value }))}
+                  disabled={formLocked}
+                />
+              </FormField>
+              <FormField label={t('address')} htmlFor="address" className="sm:col-span-2">
+                <Input
+                  id="address"
+                  placeholder={t('address_placeholder')}
+                  value={formData.address}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, address: e.target.value }))}
+                  disabled={formLocked}
+                />
+              </FormField>
             </div>
-          )}
+          </FormSection>
+
+          <Separator />
+
+          <FormSection title={t('parent_guardian')} icon={<UsersRound />}>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <FormField label={t('parent_info')} htmlFor="parent">
+                <Input
+                  id="parent"
+                  placeholder={t('parent_name_placeholder')}
+                  value={formData.parent}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, parent: e.target.value }))}
+                  disabled={formLocked}
+                />
+              </FormField>
+              <FormField label={t('parent_phone')} htmlFor="parent_phone">
+                <Input
+                  id="parent_phone"
+                  type="tel"
+                  placeholder={t('phone_placeholder')}
+                  value={formData.parent_phone}
+                  onChange={(e) => setFormData((prev) => ({ ...prev, parent_phone: e.target.value }))}
+                  disabled={formLocked}
+                />
+              </FormField>
+            </div>
+          </FormSection>
+
+          <Separator />
+
+          <FormSection>
+            <FormField label={t('group_optional')} htmlFor="group" icon={<BookOpen />}>
+              <Select
+                value={formData.groupId}
+                onValueChange={(v) => setFormData((prev) => ({ ...prev, groupId: v ?? '', discount: '' }))}
+                disabled={formLocked}
+                items={{
+                  '': t('no_group'),
+                  ...Object.fromEntries(
+                    groups.map((g) => [g.id, `${g.name}${g.course?.title ? ` — ${g.course.title}` : ''}`])
+                  ),
+                }}
+              >
+                <SelectTrigger id="group">
+                  <SelectValue placeholder={t('no_group')} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="">{t('no_group')}</SelectItem>
+                  {groups.map((g) => (
+                    <SelectItem key={g.id} value={g.id}>
+                      {g.name}
+                      {g.course?.title ? ` — ${g.course.title}` : ''}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </FormField>
+            {selectedGroup && (
+              <div className="space-y-3 rounded-card border border-border bg-muted/40 p-4">
+                <FormField
+                  label={t('discount')}
+                  htmlFor="discount"
+                  icon={<Percent />}
+                  error={discountInvalid ? t('discount_too_high') : undefined}
+                  hint={t('discount_hint')}
+                >
+                  <Input
+                    id="discount"
+                    type="number"
+                    min="0"
+                    step="any"
+                    inputMode="decimal"
+                    placeholder="0"
+                    value={formData.discount}
+                    onChange={(e) => setFormData((prev) => ({ ...prev, discount: e.target.value }))}
+                    disabled={formLocked}
+                    aria-invalid={discountInvalid}
+                    className="tabular-nums"
+                  />
+                </FormField>
+                {coursePrice > 0 && (
+                  <div className="space-y-1.5 text-caption">
+                    <div className="flex items-center justify-between text-muted-foreground">
+                      <span>{t('course_price')}</span>
+                      <span className="tabular-nums">{coursePrice.toLocaleString()} сом</span>
+                    </div>
+                    {discountNumber > 0 && (
+                      <div className="flex items-center justify-between text-muted-foreground">
+                        <span>{t('discount')}</span>
+                        <span className="tabular-nums">- {discountNumber.toLocaleString()} сом</span>
+                      </div>
+                    )}
+                    <div className="flex items-center justify-between border-t border-border pt-2 text-h4 text-foreground">
+                      <span>{t('net_price')}</span>
+                      <span className="tabular-nums">{netPrice.toLocaleString()} сом</span>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+          </FormSection>
+
           <DialogFooter>
             <Button
               type="button"
               variant="outline"
               onClick={() => handleOpenChange(false)}
               disabled={isLoading}
-              className="w-full sm:w-auto rounded-xl"
             >
               {savedStudent ? t('close_for_now') : tCommon('cancel')}
             </Button>
-            <Button type="submit" disabled={isLoading} className="w-full sm:w-auto">
+            <Button type="submit" disabled={isLoading}>
               {isLoading ? (
                 <>
-                  <Loader2 className="mr-2 size-4 animate-spin" />
+                  <Loader2 className="size-4 animate-spin" />
                   {t(savedStudent ? 'enrolling' : 'creating')}
                 </>
               ) : (

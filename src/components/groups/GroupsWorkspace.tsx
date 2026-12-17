@@ -31,6 +31,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { PageHeader } from '@/components/ui/page-header';
 import { StatCard } from '@/components/ui/stat-card';
 import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   Table,
@@ -183,21 +184,29 @@ export function GroupsWorkspace() {
                   </Button>
                 )}
               </div>
-              <select
-                value={courseFilter}
-                onChange={(e) => setCourseFilter(e.target.value)}
-                className="h-9 rounded-lg border border-input bg-background px-3 text-body text-foreground outline-none transition-colors focus:ring-2 focus:ring-ring"
+              <Select
+                value={courseFilter || '_all_'}
+                onValueChange={(value) => setCourseFilter(!value || value === '_all_' ? '' : value)}
+                items={{
+                  _all_: t('all_courses'),
+                  ...Object.fromEntries(courses.map((c) => [c.id, c.title])),
+                }}
               >
-                <option value="">{t('all_courses')}</option>
-                {courses.map((c) => (
-                  <option key={c.id} value={c.id}>{c.title}</option>
-                ))}
-              </select>
-              <div className="flex items-center rounded-lg border bg-muted/50 p-1">
+                <SelectTrigger className="w-full sm:w-[200px]" aria-label={t('all_courses')}>
+                  <SelectValue placeholder={t('all_courses')} />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="_all_">{t('all_courses')}</SelectItem>
+                  {courses.map((c) => (
+                    <SelectItem key={c.id} value={c.id}>{c.title}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              <div className="flex items-center rounded-control border border-border bg-muted p-1">
                 <Button
                   variant="ghost"
-                  size="sm"
-                  className={cn("h-7 px-2", viewMode === 'table' && "bg-background shadow-sm")}
+                  size="icon-sm"
+                  className={cn(viewMode === 'table' && "bg-card shadow-card")}
                   onClick={() => setViewMode('table')}
                   title={t('table_view')}
                 >
@@ -205,8 +214,8 @@ export function GroupsWorkspace() {
                 </Button>
                 <Button
                   variant="ghost"
-                  size="sm"
-                  className={cn("h-7 px-2", viewMode === 'kanban' && "bg-background shadow-sm")}
+                  size="icon-sm"
+                  className={cn(viewMode === 'kanban' && "bg-card shadow-card")}
                   onClick={() => setViewMode('kanban')}
                   title={t('kanban_view')}
                 >

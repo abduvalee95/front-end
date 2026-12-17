@@ -7,14 +7,11 @@ import { BookOpen, Loader2 } from 'lucide-react';
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogFooter,
-  DialogHeader,
-  DialogTitle,
 } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
+import { FormField, FormModalHeader } from '@/components/ui/form';
 import { useUpdateSubject } from '@/hooks/useSubjects';
 import type { Subject } from '@/types/subject';
 
@@ -56,20 +53,13 @@ export function EditSubjectModal({ subject, open, onClose }: EditSubjectModalPro
   return (
     <Dialog open={open} onOpenChange={(val) => { if (!val) onClose(); }}>
       <DialogContent>
-        <DialogHeader>
-          <div className="flex items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary-emphasis">
-              <BookOpen className="size-5" />
-            </div>
-            <div>
-              <DialogTitle>{t('edit_subject')}</DialogTitle>
-              <DialogDescription>{t('subtitle')}</DialogDescription>
-            </div>
-          </div>
-        </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-4 pt-2">
-          <div className="space-y-2">
-            <Label htmlFor="edit-subject-name">{t('subject_name')} *</Label>
+        <FormModalHeader
+          icon={<BookOpen />}
+          title={t('edit_subject')}
+          description={t('subtitle')}
+        />
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <FormField label={t('subject_name')} htmlFor="edit-subject-name" required>
             <Input
               id="edit-subject-name"
               placeholder={t('subject_name_placeholder')}
@@ -77,24 +67,22 @@ export function EditSubjectModal({ subject, open, onClose }: EditSubjectModalPro
               onChange={(e) => setName(e.target.value)}
               disabled={updateSubject.isPending}
             />
-          </div>
+          </FormField>
           <DialogFooter>
             <Button
               type="button"
               variant="outline"
               onClick={onClose}
               disabled={updateSubject.isPending}
-              className="w-full sm:w-auto rounded-xl"
             >
               {tCommon('cancel')}
             </Button>
-            <Button
-              type="submit"
-              disabled={updateSubject.isPending}
-              className="w-full sm:w-auto rounded-xl"
-            >
+            <Button type="submit" disabled={updateSubject.isPending}>
               {updateSubject.isPending ? (
-                <><Loader2 className="mr-2 size-4 animate-spin" />{t('creating')}</>
+                <>
+                  <Loader2 className="size-4 animate-spin" />
+                  {tCommon('loading')}
+                </>
               ) : tCommon('save')}
             </Button>
           </DialogFooter>

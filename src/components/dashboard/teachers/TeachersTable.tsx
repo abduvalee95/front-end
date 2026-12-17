@@ -40,6 +40,7 @@ import {
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { TeacherStatusBadge } from './TeacherStatusBadge';
@@ -139,19 +140,33 @@ export default function TeachersTable({
             )}
           </div>
 
-          <select
-            value={statusFilter}
-            onChange={(e) => { setStatusFilter(e.target.value as TeacherStatus | ''); setPage(1); }}
-            className="h-8 rounded-lg border border-input bg-background px-3 text-body text-foreground outline-none focus:ring-2 focus:ring-ring transition-colors"
+          <Select
+            value={statusFilter || '_all_'}
+            onValueChange={(value) => {
+              setStatusFilter(!value || value === '_all_' ? '' : (value as TeacherStatus));
+              setPage(1);
+            }}
+            items={{
+              _all_: tCommon('all_statuses'),
+              ACTIVE: t('status_active'),
+              INACTIVE: t('status_inactive'),
+              ON_LEAVE: t('status_on_leave'),
+              ...(isSuperAdmin ? { DELETED: tCommon('deleted') } : {}),
+            }}
           >
-            <option value="">{tCommon('all_statuses')}</option>
-            <option value="ACTIVE">{t('status_active')}</option>
-            <option value="INACTIVE">{t('status_inactive')}</option>
-            <option value="ON_LEAVE">{t('status_on_leave')}</option>
-            {isSuperAdmin && <option value="DELETED">{tCommon('deleted')}</option>}
-          </select>
+            <SelectTrigger className="w-full sm:w-[180px]" aria-label={tCommon('all_statuses')}>
+              <SelectValue placeholder={tCommon('all_statuses')} />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="_all_">{tCommon('all_statuses')}</SelectItem>
+              <SelectItem value="ACTIVE">{t('status_active')}</SelectItem>
+              <SelectItem value="INACTIVE">{t('status_inactive')}</SelectItem>
+              <SelectItem value="ON_LEAVE">{t('status_on_leave')}</SelectItem>
+              {isSuperAdmin && <SelectItem value="DELETED">{tCommon('deleted')}</SelectItem>}
+            </SelectContent>
+          </Select>
 
-          <Button variant="ghost" size="icon" onClick={() => refetch()} title={tCommon('refresh')} className="size-8 shrink-0">
+          <Button variant="ghost" size="icon" onClick={() => refetch()} title={tCommon('refresh')}>
             <RefreshCw className="size-4" />
           </Button>
         </div>
