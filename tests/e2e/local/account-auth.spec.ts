@@ -197,20 +197,16 @@ test.describe('account pages — mocked BFF wiring', () => {
     expect(resetCalls).toBe(1);
   });
 
-  test('Google sign-in starts at the BFF and only then leaves for Google', async ({ page, context, baseURL }) => {
+  test('Google sign-in is hidden while the flow is under review', async ({ page, context, baseURL }) => {
     await mockBrowserBoundary(page, context, baseURL!);
     let calls = 0;
     await page.route('**/api/auth/accounts/google/start', route => {
       calls++;
-      expectMutation(route, {});
       return route.fulfill({ json: { authorizationUrl: 'https://accounts.google.com/o/oauth2/v2/auth?client_id=ui-fixture' } });
     });
-    await page.route('https://accounts.google.com/**', route => route.fulfill({ contentType: 'text/html', body: '<p>Google provider fixture</p>' }));
     await page.goto('/login');
+    await expect(page.getByRole('button', { name: 'Continue with Google' })).toHaveCount(0);
     expect(calls).toBe(0);
-    await page.getByRole('button', { name: 'Continue with Google' }).click();
-    await expect(page).toHaveURL(/^https:\/\/accounts\.google\.com\//);
-    expect(calls).toBe(1);
   });
 
   test('invitation is not accepted on GET and stays pending across sign-in', async ({ page, context, baseURL }) => {

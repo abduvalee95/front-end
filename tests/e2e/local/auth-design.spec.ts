@@ -58,7 +58,9 @@ test('preview registration and both onboarding choices never authenticate', asyn
   await page.getByRole('button', { name: 'Davom etish' }).click();
   await expect(page.getByRole('heading', { name: 'Dizayn oqimi yakunlandi' })).toBeVisible();
   await page.getByRole('button', { name: 'Boshidan ko‘rish' }).click();
-  await page.getByRole('button', { name: 'Google orqali davom etish' }).click();
+  await page.getByLabel('Email', { exact: true }).fill('demo@example.com');
+  await page.getByLabel('Parol', { exact: true }).fill('demo-password-123');
+  await page.locator('form').getByRole('button', { name: 'Kirish', exact: true }).click();
   await page.getByRole('radio', { name: /Taklif orqali/ }).check();
   await page.getByRole('button', { name: 'Davom etish' }).click();
   await expect(page.getByLabel('Taklif kodi')).toBeVisible();

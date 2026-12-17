@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { AuthShell } from './AuthShell';
 import { AuthDivider, AuthHeading, GoogleButton, PasswordField } from './AuthFields';
+import { GOOGLE_AUTH_ENABLED } from '@/lib/auth/google-auth';
 import { useTranslations } from '@/i18n';
 
 type Step = 'login' | 'register' | 'verify' | 'onboarding' | 'organization' | 'invitation' | 'forgot' | 'reset' | 'complete';
@@ -29,7 +30,7 @@ export function AuthDesignPreview() {
 
   function go(next: Step) { setPassword(''); setNotice(''); setStep(next); }
   function submit(event: React.FormEvent, next: Step) { event.preventDefault(); go(next); }
-  const social = <><GoogleButton onClick={() => { go('onboarding'); }} /><AuthDivider /></>;
+  const social = GOOGLE_AUTH_ENABLED ? <><GoogleButton onClick={() => { go('onboarding'); }} /><AuthDivider /></> : null;
   const field = (id: string, label: string, type = 'text', placeholder = '', required = true) => <div className="space-y-2"><label htmlFor={id} className="text-h4">{label}</label><Input id={id} name={id} type={type} required={required} placeholder={placeholder} autoComplete="off" className="h-12 text-body" /></div>;
   const next = (label: string) => <Button type="submit" className="h-12 w-full text-h4">{label}<ArrowRight aria-hidden="true" /></Button>;
 

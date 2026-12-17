@@ -9,6 +9,7 @@ import { AuthShell } from './AuthShell';
 import { AuthHeading, PasswordField } from './AuthFields';
 import { AccountSessionView, AuthLink, AuthLoading, AuthMessage, errorTranslationKey, LiveField, normalizePhone, useBrowserLocationPart } from './LiveAuthShared';
 import { AuthApiError, authRequest } from '@/lib/auth/account-client';
+import { GOOGLE_AUTH_ENABLED } from '@/lib/auth/google-auth';
 import { useAuthStore } from '@/store/auth.store';
 import { useTranslations } from '@/i18n';
 import type { User } from '@/types/auth';
@@ -93,7 +94,7 @@ export function OnboardingForm() {
           <p><AuthLink href="/onboarding/link-membership">{live('link_title')}</AuthLink></p>
           <p><AuthLink href="/accept-invitation">{t('invitation')}</AuthLink></p>
         </div>
-        <Button type="button" variant="secondary" className="w-full" disabled={busy} onClick={linkGoogle}>{live('google_link')}</Button>
+        {GOOGLE_AUTH_ENABLED && <Button type="button" variant="secondary" className="w-full" disabled={busy} onClick={linkGoogle}>{live('google_link')}</Button>}
         <Button type="button" variant="ghost" className="w-full" disabled={busy} onClick={logout}>{live('logout')}</Button>
       </>}
     </div>}

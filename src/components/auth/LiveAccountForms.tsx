@@ -7,6 +7,7 @@ import { AuthShell } from './AuthShell';
 import { AuthDivider, AuthHeading, GoogleButton, PasswordField } from './AuthFields';
 import { AuthLink, AuthLoading, AuthMessage, errorTranslationKey, LiveField, useEmailLinkToken } from './LiveAuthShared';
 import { authRequest } from '@/lib/auth/account-client';
+import { GOOGLE_AUTH_ENABLED } from '@/lib/auth/google-auth';
 import { useAuthStore } from '@/store/auth.store';
 import { useTranslations } from '@/i18n';
 import { pauseTenantRefresh, waitForPendingTenantRefresh } from '@/lib/auth/tenant-refresh';
@@ -41,7 +42,7 @@ export function RegisterForm() {
   return <AuthShell>
     <AuthHeading title={t(done ? 'verify_title' : 'register_title')} description={live(done ? 'verify_description' : 'register_description')} />
     {done ? <div className="space-y-5"><AuthMessage notice={live('email_sent')} /><p className="text-body text-muted-foreground">{live('same_browser')}</p><Button variant="secondary" className="w-full" onClick={() => { setDone(false); setError(''); }}>{t('change_email')}</Button></div> : <>
-      <GoogleButton onClick={google} disabled={busy} /><AuthDivider />
+      {GOOGLE_AUTH_ENABLED && <><GoogleButton onClick={google} disabled={busy} /><AuthDivider /></>}
       <form onSubmit={submit} className="space-y-5">
         <LiveField id="full_name" label={t('full_name')} value={name} onChange={setName} autoComplete="name" minLength={2} maxLength={100} disabled={busy} />
         <LiveField id="email" label={t('email')} type="email" value={email} onChange={setEmail} autoComplete="email" disabled={busy} />

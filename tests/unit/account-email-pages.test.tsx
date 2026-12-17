@@ -26,11 +26,11 @@ function loginHtml() {
 
 afterEach(() => { vi.unstubAllEnvs(); });
 
-it('offers Google and phone only when account email is explicitly disabled', () => {
+it('keeps login on phone and hides Google when account email is explicitly disabled', () => {
   vi.stubEnv('VERCEL_ENV', 'production');
   vi.stubEnv('ACCOUNT_EMAIL_ENABLED', 'false');
   const html = loginHtml();
-  expect(html).toContain(messages.auth_design.google);
+  expect(html).not.toContain(messages.auth_design.google);
   expect(html).toContain('type="tel"');
   expect(html).not.toMatch(/type="email"|href="\/(register|forgot-password)"/);
   expect(html).not.toContain(messages.auth_design.choose_method);
