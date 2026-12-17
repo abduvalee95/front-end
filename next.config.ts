@@ -3,6 +3,17 @@ import { withWorkflow } from 'workflow/next';
 import withBundleAnalyzerFactory from '@next/bundle-analyzer';
 import type { NextConfig } from 'next';
 
+// Stop a misconfigured develop deployment before it replaces the working alias.
+if (process.env.VERCEL_ENV === 'preview' && process.env.VERCEL_GIT_COMMIT_REF === 'develop') {
+  const required = ['BACKEND_PREVIEW_ACCESS_SECRET', 'AUTH_BFF_SECRET', 'JWT_ACCESS_SECRET'];
+  const missing = required.filter(key => !process.env[key]?.trim());
+  if (missing.length) throw new Error('Missing develop auth configuration: ' + missing.join(', '));
+  if (process.env.AUTH_APP_URL?.replace(/\/+$/, '') !== 'https://front-end-git-develop-abduvalee95s-projects.vercel.app'
+    || process.env.API_URL?.replace(/\/+$/, '') !== 'https://back-end-git-develop-abduvalee95s-projects.vercel.app') {
+    throw new Error('Check AUTH_APP_URL and API_URL for the develop preview');
+  }
+}
+
 const withBundleAnalyzer = withBundleAnalyzerFactory({
   enabled: process.env.ANALYZE === 'true',
 });

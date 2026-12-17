@@ -8,7 +8,11 @@ const base = preview ? 'https://front-end-git-develop-abduvalee95s-projects.verc
 const browser = await chromium.launch();
 try {
   const page = await browser.newPage();
-  page.setDefaultTimeout(60_000);
+  page.setDefaultTimeout(90_000);
+  page.on('requestfailed', request => {
+    const path = new URL(request.url()).pathname;
+    if (path.startsWith('/api/')) console.warn(path, request.failure()?.errorText);
+  });
   if (preview) {
     assert(process.env.PREVIEW_COOKIE, 'A Vercel automation session is required');
     await page.context().addCookies([{ name: '_vercel_jwt', value: process.env.PREVIEW_COOKIE, url: base, secure: true, httpOnly: true }]);
@@ -22,6 +26,15 @@ try {
       failures.push([url.pathname, response.status()]);
     }
   });
+  const dashboardData = () => Promise.all([
+    'dashboard/summary', 'organizations/settings', 'dashboard/analytics/payments-by-day',
+    'dashboard/analytics/payments-by-method', 'dashboard/analytics/leads-by-status',
+  ].map(async path => {
+    const response = await page.waitForResponse(r => new URL(r.url()).pathname === '/api/proxy/' + path);
+    console.log(path, response.status());
+    assert.equal(response.status(), 200);
+    assert(await response.json());
+  }));
   for (const path of ['register', 'login']) {
     await page.goto(base + '/' + path, { timeout: 90_000 });
     assert.equal(new URL(page.url()).origin, base);
@@ -34,20 +47,17 @@ try {
     await page.fill('#password', password);
     const endpoint = path === 'register' ? 'accounts/register-test' : 'login';
     const reply = page.waitForResponse(r => r.url() === base + '/api/auth/' + endpoint);
+    const loaded = path === 'login' ? dashboardData() : null;
     await page.click('form button[type=submit]');
     const response = await reply;
     console.log(path, response.status());
     assert(response.ok());
+    await loaded;
     if (path === 'register') await page.locator('#name').waitFor({ state: 'detached' });
   }
   await page.waitForURL(base + '/dashboard**');
-  const summary = page.waitForResponse(r => new URL(r.url()).pathname === '/api/proxy/dashboard/summary');
-  await page.reload();
+  await Promise.all([dashboardData(), page.reload()]);
   assert.equal(new URL(page.url()).pathname, '/dashboard');
-  const data = await summary;
-  console.log('dashboard/summary', data.status());
-  assert.equal(data.status(), 200);
-  assert(await data.json());
   const statuses = await page.evaluate(async () => {
     const csrf = (await (await fetch('/api/auth/csrf')).json()).csrfToken;
     const result = [];

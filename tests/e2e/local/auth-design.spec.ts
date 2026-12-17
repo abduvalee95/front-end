@@ -18,7 +18,7 @@ test('phone login submits normalized credentials and keeps failures on the form'
   await page.getByRole('button', { name: 'Parolni ko‘rsatish' }).click();
   await expect(page.getByLabel('Parol', { exact: true })).toHaveAttribute('type', 'text');
   await page.getByRole('button', { name: 'Kirish', exact: true }).click();
-  await expect(page.locator('form [role="alert"]')).toHaveText('Kirish amalga oshmadi. Qayta urinib ko‘ring.');
+  await expect(page.locator('form [role="alert"]')).toHaveText('Telefon raqami yoki parol noto‘g‘ri.');
   expect(refreshCalls).toBe(0);
   await expect(page).toHaveURL(/\/login#phone$/);
 });

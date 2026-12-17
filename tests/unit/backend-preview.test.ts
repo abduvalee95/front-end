@@ -135,3 +135,15 @@ it('loads protected dashboard data without forwarding cookies, spoofed headers o
   expect(response.headers.has(header)).toBe(false);
   expect(await response.json()).toEqual({ total: 1 });
 });
+
+it('does not misreport a deployment protection page as invalid phone credentials', async () => {
+  const origin = 'https://app.example.com';
+  vi.stubEnv('AUTH_APP_URL', origin);
+  const token = 'c'.repeat(43);
+  vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response('<html>Protected</html>', { status: 401 })));
+  const response = await login(new NextRequest(origin + '/api/auth/login', {
+    method: 'POST', headers: { Origin: origin, 'X-CSRF-Token': token, Cookie: 'auth_csrf=' + token },
+    body: JSON.stringify({ phone: '+12025550155', password: 'test-password' }),
+  }));
+  expect(response.status).toBe(502);
+});
