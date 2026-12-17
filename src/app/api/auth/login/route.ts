@@ -26,6 +26,7 @@ export async function POST(request: NextRequest) {
       cache: 'no-store', redirect: 'error', signal: AbortSignal.timeout(15_000),
     });
     const data = await readJsonBody(response);
+    if (!response.ok && data === null) return authJson({ message: 'Authentication service is unavailable' }, 502);
     if (!response.ok) return authJson({ message: messageFrom(data, 'Invalid credentials') }, response.status);
     const { accessToken, refreshToken, user } = (data ?? {}) as { accessToken?: unknown; refreshToken?: unknown; user?: unknown };
     if (!isUsableToken(accessToken) || !isUsableToken(refreshToken) || !user) {

@@ -1,4 +1,4 @@
-import { authRequest } from '@/lib/auth/account-client';
+import { AuthApiError, authRequest } from '@/lib/auth/account-client';
 import type { User } from '@/types/auth';
 import { silentRefreshManager } from '@/lib/auth/silent-refresh';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -10,7 +10,16 @@ import type { LoginCredentials } from '@/types/auth';
 import { pauseTenantRefresh, resumeTenantRefresh, waitForPendingTenantRefresh } from '@/lib/auth/tenant-refresh';
 
 export function useAuth() {
-  const t = useTranslations('auth_design');
+  const live = useTranslations('auth_live');
+  function loginMessage(error: unknown) {
+    if (!(error instanceof AuthApiError)) return live('error_network');
+    if (error.code === 'CSRF_INVALID') return live('error_origin');
+    if (error.status === 401) return live('error_phone_login');
+    if (error.status === 403) return live('error_inactive');
+    if (error.status === 429) return live('error_rate');
+    if (error.status >= 500) return live('error_unavailable');
+    return live('error_invalid');
+  }
   const router = useRouter();
   const queryClient = useQueryClient();
   const setAuth = useAuthStore((state) => state.setAuth);
@@ -36,8 +45,8 @@ export function useAuth() {
         router.push('/dashboard');
       }
     },
-    onError: () => {
-      const message = t('login_error');
+    onError: (error) => {
+      const message = loginMessage(error);
       toast.error(message);
     },
   });
@@ -77,7 +86,7 @@ export function useAuth() {
 
   return {
     login: loginMutation.mutate,
-    loginError: loginMutation.isError ? t('login_error') : null,
+    loginError: loginMutation.isError ? loginMessage(loginMutation.error) : null,
     logout: logoutMutation.mutate,
     isLoading: loginMutation.isPending || logoutMutation.isPending,
     user,

@@ -1502,6 +1502,9 @@
     "login_error": "Kirish amalga oshmadi. Qayta urinib ko‘ring."
   },
   "auth_live": {
+    "error_phone_login": "Telefon raqami yoki parol noto‘g‘ri.",
+    "error_inactive": "Markaz faol emas. Administratorga murojaat qiling.",
+    "error_origin": "Sessiya tasdiqlanmadi. Sahifani yangilab, qayta urinib ko‘ring.",
     "test_center_title": "Test markazi yaratish",
     "test_center_description": "Faqat sinov ma’lumotlarini kiriting. Siz markaz administratori bo‘lasiz.",
     "test_center_names": "Markaz nomi va ism-familiya har biri 2–100 belgidan iborat bo‘lsin.",

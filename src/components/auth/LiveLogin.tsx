@@ -15,7 +15,7 @@ import { useTranslations } from '@/i18n';
 import { pauseTenantRefresh, waitForPendingTenantRefresh } from '@/lib/auth/tenant-refresh';
 import { silentRefreshManager } from '@/lib/auth/silent-refresh';
 
-export function LiveLogin({ emailEnabled, testRegistration }: { emailEnabled: boolean; testRegistration: boolean }) {
+export function LiveLogin({ emailEnabled, testRegistration, googleEnabled = true }: { emailEnabled: boolean; testRegistration: boolean; googleEnabled?: boolean }) {
   const t = useTranslations('auth_design');
   const live = useTranslations('auth_live');
   const params = useSearchParams();
@@ -82,7 +82,7 @@ export function LiveLogin({ emailEnabled, testRegistration }: { emailEnabled: bo
     <AuthHeading title={t('login_title')} description={live(method === 'email' ? 'email_description' : 'phone_description')} />
     {params.get('error') === 'session_expired' && <p role="status" className="mb-5 rounded-control bg-warning-muted p-3 text-body text-warning-emphasis">{t('expired')}</p>}
     {params.has('auth_error') && <div className="mb-5"><AuthMessage error={live(params.get('auth_error') === 'identity_conflict' ? 'error_conflict' : 'google_error')} /></div>}
-    <GoogleButton onClick={google} disabled={pending} /><AuthDivider />
+    {googleEnabled && <><GoogleButton onClick={google} disabled={pending} /><AuthDivider /></>}
     <form onSubmit={submit} className="space-y-5">
       {emailEnabled && <div className="grid grid-cols-2 gap-1 rounded-control border border-border p-1" role="group" aria-label={t('choose_method')}>
         {(['email', 'phone'] as const).map(value => <Button key={value} type="button" variant={method === value ? 'primary' : 'ghost'} aria-pressed={method === value} disabled={pending} onClick={() => { setMethod(value); setError(''); setPhoneInvalid(false); setPassword(''); }}>{t(value)}</Button>)}

@@ -19,7 +19,7 @@ export interface AccountSessionView {
 export function errorTranslationKey(error: unknown): string {
   if (!(error instanceof AuthApiError)) return 'error_network';
   if (error.code === 'BINDING_REQUIRED') return 'same_browser';
-  if (error.code === 'CSRF_INVALID') return 'error_generic';
+  if (error.code === 'CSRF_INVALID') return 'error_origin';
   if (error.code === 'CSRF_UNAVAILABLE') return 'error_unavailable';
   return ({ 400: 'error_invalid', 401: 'error_auth', 403: 'error_forbidden', 404: 'error_disabled',
     409: 'error_conflict', 429: 'error_rate', 502: 'error_unavailable', 503: 'error_unavailable',

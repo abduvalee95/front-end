@@ -2,10 +2,21 @@ import { NextRequest, NextResponse } from 'next/server';
 import { logger } from '@/lib/logger';
 import { verifyAccessToken } from '@/lib/auth/verify-token';
 import { BACKEND_URL } from '@/lib/server-env';
+import { backendPreviewHeaders, isDevelopPreview } from '@/lib/auth/backend-preview';
 import { canAccess } from '@/lib/rbac';
 
 export default async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // Keep cookies and CSRF on the configured branch domain, even when a
+  // developer enters through a per-commit deployment link.
+  if (isDevelopPreview() && ['GET', 'HEAD'].includes(request.method)
+    && ['/login', '/register'].includes(pathname) && process.env.AUTH_APP_URL) {
+    const canonical = new URL(process.env.AUTH_APP_URL);
+    if (canonical.protocol === 'https:' && canonical.origin !== request.nextUrl.origin) {
+      return NextResponse.redirect(new URL(pathname + request.nextUrl.search, canonical.origin));
+    }
+  }
 
   // 1. API Proxy for external backend
   if (pathname.startsWith('/api/proxy/')) {
@@ -48,6 +59,42 @@ export default async function middleware(request: NextRequest) {
     }
 
     const accessToken = request.cookies.get('access_token')?.value;
+    if (isDevelopPreview()) {
+      const preview = backendPreviewHeaders(BACKEND_URL);
+      if (!preview['x-vercel-protection-bypass']) {
+        return NextResponse.json({ message: 'Preview backend unavailable' }, { status: 503 });
+      }
+      if (!accessToken || (await verifyAccessToken(accessToken)).status !== 'valid') {
+        return NextResponse.json({ message: 'Unauthorized' }, { status: 401 });
+      }
+      // Never forward browser cookies, proxy controls or caller-supplied credentials.
+      const headers = new Headers({ ...preview, Authorization: `Bearer ${accessToken}` });
+      for (const key of ['accept', 'content-type', 'idempotency-key', 'range']) {
+        const value = request.headers.get(key);
+        if (value) headers.set(key, value);
+      }
+      const url = new URL(BACKEND_URL);
+      url.pathname = '/api' + pathname.slice('/api/proxy'.length);
+      url.search = request.nextUrl.search;
+      try {
+        const upstream = await fetch(url, {
+          method: request.method, headers, redirect: 'error', cache: 'no-store',
+          body: request.body, signal: AbortSignal.timeout(30_000),
+        });
+        const output = new Headers({ 'cache-control': 'private, no-store' });
+        for (const key of ['content-type', 'content-disposition', 'retry-after', 'content-range']) {
+          const value = upstream.headers.get(key);
+          if (value) output.set(key, value);
+        }
+        if (upstream.status === 401 && !output.get('content-type')?.includes('application/json')) {
+          return NextResponse.json({ message: 'Preview backend unavailable' }, { status: 502 });
+        }
+        return new NextResponse(upstream.body, { status: upstream.status, headers: output });
+      } catch {
+        return NextResponse.json({ message: 'Preview backend unavailable' }, { status: 502 });
+      }
+    }
+
     const requestHeaders = new Headers(request.headers);
     requestHeaders.delete('Authorization');
     requestHeaders.delete('X-Auth-BFF-Secret');

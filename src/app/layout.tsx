@@ -1,18 +1,11 @@
 import { siteUrl } from '@/lib/seo';
 import type { Metadata, Viewport } from "next";
-import { Inter } from "next/font/google";
+import "@fontsource-variable/inter";
 import { Toaster } from "sonner";
 import { getPageMessages } from '@/i18n/server';
 import { I18nProvider } from '@/i18n/index';
 import { Providers } from "@/components/providers";
 import "./globals.css";
-
-// Single family for the entire product — see src/app/globals.css (--font-sans).
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin", "cyrillic"],
-  display: "swap",
-});
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
@@ -75,7 +68,7 @@ export default async function RootLayout({
   return (
     <html lang={locale === 'kg' ? 'ky' : locale} suppressHydrationWarning={true}>
       <body
-        className={`${inter.variable} antialiased`}
+        className="antialiased"
         suppressHydrationWarning
       >
         <I18nProvider locale={locale} messages={{ errors, notFound }}>

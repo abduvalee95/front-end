@@ -1,0 +1,68 @@
+name: Develop auth
+on:
+  push:
+    branches: [develop]
+  pull_request:
+    branches: [develop]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  phone-auth:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: bilim_dev
+          POSTGRES_PASSWORD: ephemeral
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U postgres -d bilim_dev"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:ephemeral@127.0.0.1:5432/bilim_dev
+      LOCAL_TEST_REGISTRATION: 'true'
+      ACCOUNT_EMAIL_ENABLED: 'false'
+      API_URL: http://localhost:3001
+      AUTH_APP_URL: http://localhost:3000
+      JWT_ACCESS_EXPIRES_IN: 15m
+      JWT_REFRESH_EXPIRES_IN: 7d
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: front-end
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: NWV-LMS/back-end
+          ref: develop
+          path: back-end
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Build API and apply migrations to disposable PostgreSQL
+        working-directory: back-end
+        run: |
+          npm ci
+          npx prisma migrate deploy
+          npm run build
+      - name: Install browser
+        working-directory: front-end
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+      - name: Register, sign in, load protected data, refresh and sign out
+        run: |
+          export JWT_ACCESS_SECRET="$(openssl rand -hex 32)"
+          export AUTH_BFF_SECRET="$(openssl rand -hex 32)"
+          (cd back-end && NODE_ENV=development JWT_REFRESH_SECRET="$(openssl rand -hex 32)" PORT=3001 node dist/src/main.js) &
+          cd front-end
+          npm run dev &
+          curl --retry 30 --retry-connrefused --retry-delay 2 -fsS http://localhost:3001/api/health >/dev/null
+          curl --retry 30 --retry-connrefused --retry-delay 2 -fsS http://localhost:3000/register >/dev/null
+          node scripts/auth-journey.mjs

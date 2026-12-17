@@ -93,3 +93,45 @@ it('restricts test registration to protected develop and rejects role injection'
   expect(await (await register()).json()).toEqual({ success: true });
   expect(upstream.mock.calls[0][0]).toBe(backend + '/api/auth/accounts/register-test');
 });
+
+it('redirects develop auth pages to the branch origin and keeps foreign POSTs forbidden', async () => {
+  for (const [key, value] of Object.entries(preview)) vi.stubEnv(key, value);
+  const origin = 'https://front-end-git-develop-abduvalee95s-projects.vercel.app';
+  vi.stubEnv('AUTH_APP_URL', origin);
+  const middleware = (await import('@/middleware')).default;
+  for (const path of ['/login?next=/onboarding', '/register']) {
+    const response = await middleware(new NextRequest('https://deployment.vercel.app' + path));
+    expect(response.headers.get('location')).toBe(origin + path);
+    expect((await middleware(new NextRequest(origin + path))).headers.has('location')).toBe(false);
+  }
+  const token = 'c'.repeat(43);
+  const response = await login(new NextRequest(origin + '/api/auth/login', {
+    method: 'POST', headers: { Origin: 'https://deployment.vercel.app', 'X-CSRF-Token': token, Cookie: 'auth_csrf=' + token },
+  }));
+  expect(response.status).toBe(403);
+});
+
+it('loads protected dashboard data without forwarding cookies, spoofed headers or redirects', async () => {
+  for (const [key, value] of Object.entries(preview)) vi.stubEnv(key, value);
+  const middleware = (await import('@/middleware')).default;
+  const upstream = vi.fn().mockResolvedValue(Response.json({ total: 1 }, {
+    headers: { 'Set-Cookie': 'bad=1', [header]: 'private' },
+  }));
+  vi.stubGlobal('fetch', upstream);
+  const request = (path: string) => new NextRequest('https://app.example.com/api/proxy/' + path, {
+    headers: { cookie: 'access_token=verified; other=private', Authorization: 'Bearer forged', [header]: 'forged', 'X-Auth-BFF-Secret': 'forged' },
+  });
+  expect((await middleware(request('auth/login'))).status).toBe(404);
+  const response = await middleware(request('dashboard/summary?month=1'));
+  expect(upstream).toHaveBeenCalledTimes(1);
+  const [url, options] = upstream.mock.calls[0];
+  expect(String(url)).toBe(backend + '/api/dashboard/summary?month=1');
+  expect(options.redirect).toBe('error');
+  expect(options.headers.get(header)).toBe('synthetic-backend');
+  expect(options.headers.get('authorization')).toBe('Bearer verified');
+  expect(options.headers.has('cookie')).toBe(false);
+  expect(options.headers.has('x-auth-bff-secret')).toBe(false);
+  expect(response.headers.has('set-cookie')).toBe(false);
+  expect(response.headers.has(header)).toBe(false);
+  expect(await response.json()).toEqual({ total: 1 });
+});

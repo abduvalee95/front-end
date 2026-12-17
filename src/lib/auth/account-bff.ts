@@ -3,7 +3,7 @@ import 'server-only';
 import { createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 import { BACKEND_URL } from '@/lib/server-env';
-import { backendPreviewHeaders, testRegistrationEnabled } from '@/lib/auth/backend-preview';
+import { backendPreviewHeaders, isDevelopPreview, testRegistrationEnabled } from '@/lib/auth/backend-preview';
 import { accountEmailEnabled } from '@/lib/auth/account-email';
 import { TOKEN_CONFIG } from '@/lib/auth/token-config';
 import { authCookieOptions, authJson, trustedAuthOrigin, validateAuthMutation } from './auth-csrf';
@@ -271,7 +271,7 @@ export async function handleAccountRequest(request: NextRequest, segments: strin
   }
   if (request.method !== 'POST' || !Object.hasOwn(actions, path)) return error('NOT_FOUND', 'Unknown authentication action.', 404);
   if (path === 'register-test' && (!testRegistrationEnabled()
-    || !backendPreviewHeaders(BACKEND_URL)['x-vercel-protection-bypass'])) {
+    || (isDevelopPreview() && !backendPreviewHeaders(BACKEND_URL)['x-vercel-protection-bypass']))) {
     return error('NOT_FOUND', 'Unknown authentication action.', 404);
   }
   const csrfError = validateAuthMutation(request);

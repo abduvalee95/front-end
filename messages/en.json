@@ -1520,6 +1520,9 @@
     "login_error": "Sign-in failed. Please try again."
   },
   "auth_live": {
+    "error_phone_login": "Incorrect phone number or password.",
+    "error_inactive": "The center is inactive. Contact your administrator.",
+    "error_origin": "Session verification failed. Reload the page and try again.",
     "test_center_title": "Create a test center",
     "test_center_description": "Use test data only. You will be the center administrator.",
     "test_center_names": "Use 2–100 characters for each name.",

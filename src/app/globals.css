@@ -149,6 +149,7 @@
 
 @layer base {
   :root {
+    --font-inter: "Inter Variable";
     /* ── Neutral ramp — light ──────────────────────────────────────────── */
     --background: 216 33% 97%;        /* #F5F7FA */
     --foreground: 222 46% 11%;        /* #0F1729 — 16.6:1 on background */
